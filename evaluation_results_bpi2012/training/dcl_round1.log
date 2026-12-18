@@ -1,0 +1,53 @@
+ 294.0 min  collected episode 1/40: 255 decisions, return -71.2, 137 changed
+ 294.0 min  collected episode 2/40: 207 decisions, return -63.3, 98 changed
+ 294.0 min  collected episode 3/40: 191 decisions, return -44.1, 71 changed
+ 294.0 min  collected episode 4/40: 169 decisions, return -43.2, 60 changed
+ 294.0 min  collected episode 5/40: 197 decisions, return -71.8, 115 changed
+ 294.0 min  collected episode 6/40: 168 decisions, return -39.2, 48 changed
+ 294.1 min  collected episode 7/40: 196 decisions, return -43.5, 73 changed
+ 294.1 min  collected episode 8/40: 190 decisions, return -41.6, 72 changed
+ 294.1 min  collected episode 9/40: 206 decisions, return -58.6, 89 changed
+ 294.1 min  collected episode 10/40: 165 decisions, return -40.0, 54 changed
+ 294.1 min  collected episode 11/40: 173 decisions, return -35.3, 47 changed
+ 294.1 min  collected episode 12/40: 207 decisions, return -51.4, 99 changed
+ 294.1 min  collected episode 13/40: 158 decisions, return -34.3, 28 changed
+ 294.1 min  collected episode 14/40: 193 decisions, return -77.5, 94 changed
+ 294.1 min  collected episode 15/40: 162 decisions, return -43.4, 59 changed
+ 307.6 min  collected episode 16/40: 201 decisions, return -106.8, 112 changed
+ 481.9 min  collected episode 17/40: 263 decisions, return -130.4, 166 changed
+ 481.9 min  collected episode 18/40: 184 decisions, return -38.7, 57 changed
+ 482.0 min  collected episode 19/40: 245 decisions, return -58.7, 115 changed
+ 482.0 min  collected episode 20/40: 259 decisions, return -67.1, 137 changed
+ 482.0 min  collected episode 21/40: 203 decisions, return -38.1, 63 changed
+ 536.4 min  collected episode 22/40: 271 decisions, return -140.7, 166 changed
+ 536.4 min  collected episode 23/40: 216 decisions, return -71.6, 108 changed
+ 536.4 min  collected episode 24/40: 224 decisions, return -52.8, 95 changed
+ 536.4 min  collected episode 25/40: 245 decisions, return -56.6, 117 changed
+ 536.4 min  collected episode 26/40: 196 decisions, return -48.7, 91 changed
+ 536.4 min  collected episode 27/40: 200 decisions, return -45.3, 56 changed
+ 536.5 min  collected episode 28/40: 138 decisions, return -31.7, 28 changed
+ 536.5 min  collected episode 29/40: 179 decisions, return -93.2, 95 changed
+ 536.5 min  collected episode 30/40: 220 decisions, return -55.9, 112 changed
+ 536.5 min  collected episode 31/40: 241 decisions, return -76.5, 135 changed
+ 536.5 min  collected episode 32/40: 164 decisions, return -28.9, 42 changed
+ 536.5 min  collected episode 33/40: 174 decisions, return -36.8, 34 changed
+ 536.5 min  collected episode 34/40: 155 decisions, return -44.4, 52 changed
+ 536.5 min  collected episode 35/40: 219 decisions, return -55.0, 91 changed
+ 536.5 min  collected episode 36/40: 143 decisions, return -25.3, 23 changed
+ 536.5 min  collected episode 37/40: 249 decisions, return -68.9, 113 changed
+ 742.0 min  collected episode 38/40: 292 decisions, return -119.6, 180 changed
+ 742.0 min  collected episode 39/40: 195 decisions, return -48.4, 71 changed
+ 742.0 min  collected episode 40/40: 204 decisions, return -41.8, 71 changed
+ 742.1 min  6698 decisions with a choice; the planner departs from its base in 52%
+ 762.5 min  tau 0 seed 0: validation cost 58.07 (epoch 5), 57.71 (epoch 10), 58.33 (epoch 15)
+ 762.5 min  tau 0 seed 1: validation cost 55.26 (epoch 5), 58.06 (epoch 10), 55.80 (epoch 15)
+ 762.5 min  tau 0 seed 2: validation cost 58.03 (epoch 5), 57.52 (epoch 10), 58.32 (epoch 15)
+ 762.5 min  tau 0.1 seed 0: validation cost 59.60 (epoch 5), 56.24 (epoch 10), 58.50 (epoch 15)
+ 762.5 min  tau 0.1 seed 1: validation cost 57.68 (epoch 5), 58.16 (epoch 10), 58.68 (epoch 15)
+ 762.5 min  tau 0.1 seed 2: validation cost 58.51 (epoch 5), 57.14 (epoch 10), 58.24 (epoch 15)
+ 762.5 min  tau 0.25 seed 0: validation cost 58.73 (epoch 5), 57.72 (epoch 10), 59.10 (epoch 15)
+ 762.5 min  tau 0.25 seed 1: validation cost 58.33 (epoch 5), 58.99 (epoch 10), 59.19 (epoch 15)
+ 762.5 min  tau 0.25 seed 2: validation cost 57.91 (epoch 5), 57.74 (epoch 10), 58.79 (epoch 15)
+ 763.5 min  fifo: validation cost 60.06
+ 764.5 min  spt: validation cost 53.98
+ 764.5 min  tau 0 seed 1 epoch 5 stored in bpi2012_training/dcl/round1/policy.pth

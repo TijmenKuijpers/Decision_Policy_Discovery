@@ -1,0 +1,7 @@
+200 test days of 8 h; cost = case-hours in the system per day (what training minimises)
+random         cost  59.20  cycle time 0.501 h  cases 105.0  cost vs SPT  +6.68 +- 1.37
+fifo           cost  56.60  cycle time 0.476 h  cases 105.4  cost vs SPT  +4.08 +- 1.33
+longest_queue  cost  57.87  cycle time 0.479 h  cases 104.7  cost vs SPT  +5.35 +- 1.52
+spt            cost  52.52  cycle time 0.425 h  cases 105.9  cost vs SPT  +0.00 +- 0.00
+ppo            cost  52.69  cycle time 0.430 h  cases 106.2  cost vs SPT  +0.16 +- 1.15
+dcl            cost  52.17  cycle time 0.424 h  cases 106.0  cost vs SPT  -0.36 +- 0.94

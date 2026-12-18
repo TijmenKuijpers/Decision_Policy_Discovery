@@ -1,0 +1,3 @@
+policy pre-know. depth fitness  conform.  pen. x1e-3 remine  conformance min / median  s per run
+dcl    No        6     0.865    0.910     45.0       0/20    0.623 / 0.785             96
+dcl    Yes       6     0.876    0.913     37.0       0/20    0.623 / 0.785             70
