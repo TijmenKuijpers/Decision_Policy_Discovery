@@ -14,3 +14,6 @@ Thumbs.db
 # The reported 20-replication run lives in evaluation_results_n20/ and is
 # tracked.
 evaluation_results/
+
+# Checkpoints and logs of bpi2012_train.py; the selected policy is in data/.
+bpi2012_training/
