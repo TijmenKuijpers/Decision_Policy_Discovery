@@ -142,7 +142,7 @@ def _select_binding(entries):
 
 def make_priority_system(seed: int = 42) -> GymProblem:
     """Return a fully initialised single-line manufacturing GymProblem."""
-    pn  = GymProblem(allow_postpone=True, causal_rl=False)
+    pn  = GymProblem(allow_postpone=True)
     rng = np.random.default_rng(seed)
     pn.rng = rng
 

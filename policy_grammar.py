@@ -28,6 +28,17 @@ collapse into the nodes they wrap, so e.g. `COUNT(chips, ALL) > 0` is a single
 Compare node.  Parentheses likewise carry no node of their own — nesting is
 expressed by the tree structure itself.
 
+FIRE implies availability
+-------------------------
+FIRE(t) applies only when t can fire in the current state.  If the condition of
+a rule holds but its action cannot fire, evaluation moves on to the ELSE branch,
+as if the condition were false.  POSTPONE always applies.  A final FIRE(t) that
+cannot fire leaves nothing to do, which is POSTPONE.  With A(s) the actions that
+can fire in s:
+
+    [IF c THEN a ELSE pi](s) = a        if c holds in s and a in A(s) + {POSTPONE}
+                               [pi](s)  otherwise
+
 Empty-selection conventions
 ---------------------------
 Aggregates over an empty token selection would otherwise be undefined, so each
@@ -58,6 +69,9 @@ from typing import Any, Union
 #                  .marking : iterable of tokens, each with .time : float
 # Feature nodes (e.g. Count) are responsible for extracting their own
 # numeric values from this raw state; no pre-processing happens outside them.
+# A state may also expose
+#   .can_fire : container of transition names — the actions that can fire now.
+# Without it (or when it is None) every action is taken to be available.
 State  = Any
 Action = str   # name of a transition, or 'postpone'
 
@@ -417,19 +431,29 @@ class Not:
 # Policy  (<policy>, <action>)
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _can_fire(state: State, transition: str) -> bool:
+    can_fire = getattr(state, 'can_fire', None)
+    return can_fire is None or transition in can_fire
+
+
 @dataclass
 class Fire:
     """<action> ::= FIRE <transition>
 
-    Selects a transition to fire.
+    Selects a transition to fire, provided that it can fire (see the module
+    docstring).  On its own, or as the final action of a policy, a transition
+    that cannot fire amounts to postponing.
 
     Example:
         Fire('produce_A').evaluate({}) -> 'produce_A'
     """
     transition: str
 
+    def applies(self, state: State) -> bool:
+        return _can_fire(state, self.transition)
+
     def evaluate(self, state: State) -> Action:
-        return self.transition
+        return self.transition if self.applies(state) else 'postpone'
 
     def __repr__(self) -> str:
         return f"FIRE {self.transition}"
@@ -444,6 +468,9 @@ class Postpone:
     Example:
         Postpone().evaluate({}) -> 'postpone'
     """
+    def applies(self, state: State) -> bool:
+        return True
+
     def evaluate(self, state: State) -> Action:
         return 'postpone'
 
@@ -458,9 +485,9 @@ ActionNode = Union[Fire, Postpone]
 class IfThenElse:
     """<policy> ::= IF <condition> THEN <action> ELSE <policy>
 
-    If the condition holds, evaluates the then-branch; otherwise recurses
-    into the else-branch, which is itself a <policy> (another IfThenElse
-    or a base-case ActionNode).
+    If the condition holds and the action of the then-branch can fire, that is
+    the decision; otherwise recurses into the else-branch, which is itself a
+    <policy> (another IfThenElse or a base-case ActionNode).
 
     Example:
         IfThenElse(
@@ -474,7 +501,7 @@ class IfThenElse:
     else_: Union["IfThenElse", ActionNode]
 
     def evaluate(self, state: State) -> Action:
-        if self.condition.evaluate(state):
+        if self.then.applies(state) and self.condition.evaluate(state):
             return self.then.evaluate(state)
         return self.else_.evaluate(state)
 
@@ -503,6 +530,7 @@ def make_heuristic(policy_tree: Union[IfThenElse, ActionNode]):
         A callable compatible with gympn's HeuristicSolver.
     """
     def heuristic(pn, actions_dict):
+        pn.can_fire = {a for a, bindings in actions_dict.items() if bindings}
         action = policy_tree.evaluate(pn)
 
         if action == 'postpone':

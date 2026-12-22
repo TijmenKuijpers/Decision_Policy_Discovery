@@ -1,9 +1,9 @@
 r"""
-bpi2012_model.py
-----------------
-Semi-synthetic task-assignment process mined from the BPI Challenge 2012 log,
-as a GymPN problem.  Parameters come from data/bpi2012_params.json
-(bpi2012_mine.py).  Needs gympn >= 0.2.0.
+assignment_model.py
+-------------------
+Semi-synthetic task-assignment process mined from an event log, as a GymPN
+problem.  The parameters of a dataset come from data/<dataset>_params.json
+(assignment_mine.py).  Needs gympn >= 0.2.0.
 
 Process
 -------
@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import json
 import random
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -51,45 +52,64 @@ from simpn.simulator import SimToken
 from gympn.simulator import GymProblem
 from gympn.solvers import HeuristicSolver
 
-PARAMS_FILE = Path(__file__).resolve().parent / "data" / "bpi2012_params.json"
+DATA = Path(__file__).resolve().parent / "data"
+# _2c and _4c: two or four resource classes with 5 active resources in all, as in bpi2012
+DATASETS = ("bpi2012", "bpi2012_4c", "bpi2017", "bpi2017_2c", "bpi2017_4c", "micro", "cons")
 END = "END"
 
 # Offered work / capacity; sets the arrival rate.  This is chosen, not mined: at
-# the log's own rate the staff would be idle about half the time, because only
-# one session per work item is kept, and there would be little to decide.
+# the log's own rate the staff would be idle about half the time or more, and
+# there would be little to decide.
 UTILISATION = 0.90
-HORIZON = 40.0         # office hours, i.e. one working week
+# Office hours per episode of `simulate`: a working week, or more where a case takes
+# several hours (CONS) or days (MICRO) rather than about one hour.
+HORIZON = {"bpi2012": 40.0, "bpi2012_4c": 40.0, "bpi2017": 40.0, "bpi2017_2c": 40.0, "bpi2017_4c": 40.0,
+           "micro": 800.0, "cons": 200.0}
 
 
 @lru_cache(maxsize=None)
-def load_params(path=PARAMS_FILE) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def load_params(dataset: str) -> dict:
+    return json.loads((DATA / f"{dataset}_params.json").read_text(encoding="utf-8"))
 
 
 # ─── capacity ────────────────────────────────────────────────────────────────
 
-def expected_work_per_case(params: dict) -> float:
-    """Expected processing time of one case at factor 1, over its whole route."""
+def roles(params: dict) -> list:
+    """The resource classes, grouped such that groups share no activity."""
+    groups = []
+    for c in params["resource_classes"]:
+        linked = [g for g in groups if any(set(c["activities"]) & set(d["activities"]) for d in g)]
+        groups = [g for g in groups if g not in linked] + [[d for g in linked for d in g] + [c]]
+    return groups
+
+
+def expected_work_per_case(params: dict, activities=None) -> float:
+    """Expected processing time of one case at factor 1, over its whole route;
+    optionally of some activities only."""
     labels = [a["label"] for a in params["activities"]]
     first = np.array([a["initial_probability"] for a in params["activities"]])
     route = np.array([[a["next"].get(to, 0.0) for to in labels] for a in params["activities"]])
     visits = np.linalg.solve(np.eye(len(labels)) - route.T, first / first.sum())
-    return float(visits @ [a["base_time"] for a in params["activities"]])
+    return float(visits @ [a["base_time"] if activities is None or a["label"] in activities else 0.0
+                           for a in params["activities"]])
 
 
-def capacity(params: dict) -> float:
-    """Factor-1 hours of work the staff performs per hour."""
-    return sum(c["staff"] / c["factor"] for c in params["resource_classes"])
+def capacity(classes: list) -> float:
+    """Factor-1 hours of work the staff of these resource classes performs per hour."""
+    return sum(c["staff"] / c["factor"] for c in classes)
 
 
 def arrival_rate(params: dict, utilisation: float) -> float:
-    """Cases per hour that keep the staff busy a share *utilisation* of the time."""
-    return utilisation * capacity(params) / expected_work_per_case(params)
+    """Cases per hour that keep the staff busy a share *utilisation* of the time;
+    with several roles, the staff of the busiest."""
+    return min(utilisation * capacity(classes)
+               / expected_work_per_case(params, {a for c in classes for a in c["activities"]})
+               for classes in roles(params))
 
 
 # ─── the net ─────────────────────────────────────────────────────────────────
 
-class BPI2012Problem(GymProblem):
+class AssignmentProblem(GymProblem):
     """The net above.
 
     Behaviours are methods rather than closures because gympn deep-copies the
@@ -97,10 +117,11 @@ class BPI2012Problem(GymProblem):
     `self.clock` is the clock of the episode it runs in.
     """
 
-    def __init__(self, params: dict | None = None, utilisation: float = UTILISATION,
+    def __init__(self, dataset: str, utilisation: float = UTILISATION,
                  allow_postpone: bool = False):
         super().__init__(allow_postpone=allow_postpone)
-        self.params = params = params or load_params()
+        self.dataset = dataset
+        self.params = params = load_params(dataset)
         self.arrival_rate = arrival_rate(params, utilisation)
         self.activity = {a["label"]: a for a in params["activities"]}
         self.activity_names = list(self.activity)
@@ -231,11 +252,11 @@ class BPI2012Problem(GymProblem):
     # ── state ────────────────────────────────────────────────────────────────
 
     def save_state(self):
-        return {**super().save_state(), "bpi2012": (self._cases, self._last_event, self._cost)}
+        return {**super().save_state(), "assignment": (self._cases, self._last_event, self._cost)}
 
     def restore_state(self, state):
         super().restore_state(state)
-        self._cases, self._last_event, self._cost = state["bpi2012"]
+        self._cases, self._last_event, self._cost = state["assignment"]
 
     def redraw_hidden(self):
         """Redraw what no policy can know yet: when the next case arrives and
@@ -295,8 +316,8 @@ def _draw(distribution: dict, rng=random):
     return rng.choices(list(distribution), weights=list(distribution.values()))[0]
 
 
-def make_bpi2012(**kwargs) -> BPI2012Problem:
-    return BPI2012Problem(**kwargs)
+def make_problem(dataset: str, **kwargs) -> AssignmentProblem:
+    return AssignmentProblem(dataset, **kwargs)
 
 
 # ─── reference heuristics ────────────────────────────────────────────────────
@@ -351,7 +372,8 @@ def heuristic_solver(choose) -> HeuristicSolver:
 
 # ─── simulation ──────────────────────────────────────────────────────────────
 
-def simulate(choose, seed: int, horizon: float = HORIZON, on_decision=None, **kwargs) -> BPI2012Problem:
+def simulate(dataset: str, choose, seed: int, horizon: float | None = None, on_decision=None,
+             **kwargs) -> AssignmentProblem:
     """Run one episode under the heuristic *choose* and return the problem,
     with `task_log`, `case_log` and `reward` filled.
 
@@ -360,8 +382,9 @@ def simulate(choose, seed: int, horizon: float = HORIZON, on_decision=None, **kw
     bindings, chosen)` is called at every real decision, i.e. when at least two
     different transitions are enabled, before the chosen one fires.
     """
-    pn = make_bpi2012(**kwargs)
+    pn = make_problem(dataset, **kwargs)
     pn.record = True
+    horizon = horizon or HORIZON[dataset]
     pn.length = horizon
     pn.stream_seed = seed
     rng = random.Random(seed)          # only `uniform` draws outside a behaviour
@@ -381,18 +404,22 @@ def simulate(choose, seed: int, horizon: float = HORIZON, on_decision=None, **kw
 
 
 if __name__ == "__main__":
-    problem = make_bpi2012()
+    dataset = sys.argv[1]
+    problem = make_problem(dataset)
     p = problem.params
-    print(f"work per case {expected_work_per_case(p):.3f} h, capacity {capacity(p):.2f}, "
-          f"arrival rate {problem.arrival_rate:.2f} cases/h "
+    for classes in roles(p):
+        load = expected_work_per_case(p, {a for c in classes for a in c["activities"]})
+        print(f"classes {[c['factor'] for c in classes]}: work per case {load:.3f} h, capacity {capacity(classes):.2f}, "
+              f"busy {problem.arrival_rate * load / capacity(classes):.0%}")
+    print(f"arrival rate {problem.arrival_rate:.2f} cases/h "
           f"({p['arrivals_per_office_hour_in_log']} in the log)")
     print(f"{len(problem.places)} places, {len(problem.events)} evolutions, {len(problem.actions)} actions:")
     for t in problem.transition_names:
         print("  ", t)
-    print(f"\n{'policy':<14} cycle time (h)  cases  decisions   [20 weeks]")
+    print(f"\n{'policy':<14} cycle time (h)  cases  decisions   [20 episodes]")
     for name, choose in HEURISTICS.items():
         decisions = []
-        runs = [simulate(choose, seed, on_decision=lambda pn, b, c: decisions.append(c[2]._id))
+        runs = [simulate(dataset, choose, seed, on_decision=lambda pn, b, c: decisions.append(c[2]._id))
                 for seed in range(20)]
         cycle = [np.mean([c["cycle_time"] for c in r.case_log]) for r in runs]
         print(f"{name:<14} {np.mean(cycle):.3f} +- {np.std(cycle):.3f}  "

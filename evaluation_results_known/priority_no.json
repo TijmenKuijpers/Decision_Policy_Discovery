@@ -1,0 +1,1115 @@
+[
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 42,
+  "fitness": 0.839760736196319,
+  "conformance": 0.852760736196319,
+  "penalty": 0.013000000000000001,
+  "conformance_test": 0.795343137254902,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 2,
+  "seconds": 122.68842660001246,
+  "cpu_seconds": 120.875,
+  "policy": "IF (MEAN(waiting_2, priority, ALL) * COUNT(arrival, ALL)) > 4 THEN FIRE process ELSE (IF 8 > SUM(waiting_1, priority, ALL) THEN FIRE process ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">",
+    [
+     "Mul",
+     [
+      "Mean",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Count",
+      "arrival",
+      "ALL"
+     ]
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">",
+     [
+      "Number",
+      8
+     ],
+     [
+      "Sum",
+      "waiting_1",
+      "priority",
+      "ALL"
+     ]
+    ],
+    [
+     "Fire",
+     "process"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF MEAN(waiting_2, priority, ALL) * COUNT(arrival, ALL) > 4\n    THEN FIRE(process)\nELSE IF 8 > SUM(waiting_1, priority, ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 7,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 75.22465100005502,
+  "cpu_seconds": 73.765625,
+  "policy": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 13,
+  "fitness": 0.8388507157464213,
+  "conformance": 0.8568507157464212,
+  "penalty": 0.018,
+  "conformance_test": 0.7769607843137255,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 2,
+  "seconds": 60.99817360000452,
+  "cpu_seconds": 59.953125,
+  "policy": "IF MEAN(waiting_2, priority, ALL) >= 4 THEN FIRE process ELSE (IF (8 < (COUNT(arrival, ALL) + SUM(waiting_1, priority, ALL)) OR SUM(waiting_2, priority, ALL) <= MEAN(completed, priority, ALL)) THEN postpone ELSE (FIRE process))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Mean",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Or",
+     [
+      "Compare",
+      "<",
+      [
+       "Number",
+       8
+      ],
+      [
+       "Add",
+       [
+        "Count",
+        "arrival",
+        "ALL"
+       ],
+       [
+        "Sum",
+        "waiting_1",
+        "priority",
+        "ALL"
+       ]
+      ]
+     ],
+     [
+      "Compare",
+      "<=",
+      [
+       "Sum",
+       "waiting_2",
+       "priority",
+       "ALL"
+      ],
+      [
+       "Mean",
+       "completed",
+       "priority",
+       "ALL"
+      ]
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "process"
+    ]
+   ]
+  ],
+  "listing": "IF MEAN(waiting_2, priority, ALL) >= 4\n    THEN FIRE(process)\nELSE IF 8 < COUNT(arrival, ALL) + SUM(waiting_1, priority, ALL)\n           OR SUM(waiting_2, priority, ALL) <= MEAN(completed,\n           priority, ALL)\n    THEN POSTPONE\nELSE FIRE(process)"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 101,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 72.38403800001834,
+  "cpu_seconds": 71.203125,
+  "policy": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 2024,
+  "fitness": 0.992,
+  "conformance": 1.0,
+  "penalty": 0.008,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 88.597901000001,
+  "cpu_seconds": 87.40625,
+  "policy": "IF 0.0 > (MAX(waiting_2, priority, ALL) - MAX(waiting_1, priority, ALL)) THEN postpone ELSE (FIRE process)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">",
+    [
+     "Number",
+     0.0
+    ],
+    [
+     "Sub",
+     [
+      "Max",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Max",
+      "waiting_1",
+      "priority",
+      "ALL"
+     ]
+    ]
+   ],
+   [
+    "Postpone"
+   ],
+   [
+    "Fire",
+    "process"
+   ]
+  ],
+  "listing": "IF 0 > MAX(waiting_2, priority, ALL) - MAX(waiting_1, priority,\n      ALL)\n    THEN POSTPONE\nELSE FIRE(process)"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 100,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 67.44090850005159,
+  "cpu_seconds": 66.171875,
+  "policy": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 200,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 84.29823919996852,
+  "cpu_seconds": 83.125,
+  "policy": "IF MAX(waiting_2, priority, ALL) < MAX(waiting_1, priority, ALL) THEN postpone ELSE (FIRE process)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<",
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Postpone"
+   ],
+   [
+    "Fire",
+    "process"
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ALL) < MAX(waiting_1, priority, ALL)\n    THEN POSTPONE\nELSE FIRE(process)"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 300,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 109.49533429997973,
+  "cpu_seconds": 107.59375,
+  "policy": "IF MAX(waiting_1, priority, ALL) <= (MAX(waiting_2, priority, ALL) / COUNT(machine, ALL)) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Div",
+     [
+      "Max",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Count",
+      "machine",
+      "ALL"
+     ]
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority,\n      ALL) / COUNT(machine, ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 400,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 57.52959039999405,
+  "cpu_seconds": 56.71875,
+  "policy": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 500,
+  "fitness": 0.8614355828220859,
+  "conformance": 0.8834355828220859,
+  "penalty": 0.022,
+  "conformance_test": 0.8958333333333334,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 3,
+  "seconds": 128.87311769998632,
+  "cpu_seconds": 126.75,
+  "policy": "IF MAX(waiting_2, priority, ALL) > 8 THEN FIRE process ELSE (IF (CLOCK - SUM(waiting_1, priority, ALL)) <= COUNT(completed, ALL) THEN postpone ELSE (IF MIN(completed, priority, ALL) < MAX(waiting_1, priority, ALL) THEN postpone ELSE (FIRE process)))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">",
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Number",
+     8
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<=",
+     [
+      "Sub",
+      [
+       "Clock"
+      ],
+      [
+       "Sum",
+       "waiting_1",
+       "priority",
+       "ALL"
+      ]
+     ],
+     [
+      "Count",
+      "completed",
+      "ALL"
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "IfThenElse",
+     [
+      "Compare",
+      "<",
+      [
+       "Min",
+       "completed",
+       "priority",
+       "ALL"
+      ],
+      [
+       "Max",
+       "waiting_1",
+       "priority",
+       "ALL"
+      ]
+     ],
+     [
+      "Postpone"
+     ],
+     [
+      "Fire",
+      "process"
+     ]
+    ]
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ALL) > 8\n    THEN FIRE(process)\nELSE IF CLOCK - SUM(waiting_1, priority, ALL) <=\n           COUNT(completed, ALL)\n    THEN POSTPONE\nELSE IF MIN(completed, priority, ALL) < MAX(waiting_1, priority,\n           ALL)\n    THEN POSTPONE\nELSE FIRE(process)"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 600,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 93.80455689999508,
+  "cpu_seconds": 91.75,
+  "policy": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 700,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 80.33158630004618,
+  "cpu_seconds": 78.703125,
+  "policy": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 800,
+  "fitness": 0.8509856850715747,
+  "conformance": 0.8629856850715747,
+  "penalty": 0.012,
+  "conformance_test": 0.8333333333333334,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 2,
+  "seconds": 96.43364140001358,
+  "cpu_seconds": 95.296875,
+  "policy": "IF SUM(waiting_1, priority, ALL) < 8 THEN FIRE process ELSE (IF MEAN(waiting_1, priority, ALL) <= MEAN(waiting_2, priority, ALL) THEN FIRE process ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<",
+    [
+     "Sum",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Number",
+     8
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<=",
+     [
+      "Mean",
+      "waiting_1",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Mean",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ]
+    ],
+    [
+     "Fire",
+     "process"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF SUM(waiting_1, priority, ALL) < 8\n    THEN FIRE(process)\nELSE IF MEAN(waiting_1, priority, ALL) <= MEAN(waiting_2,\n           priority, ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 900,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 71.67494050000096,
+  "cpu_seconds": 70.609375,
+  "policy": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 1000,
+  "fitness": 0.993,
+  "conformance": 1.0,
+  "penalty": 0.007,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 63.34066759998677,
+  "cpu_seconds": 62.640625,
+  "policy": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority, ALL) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority,\n      ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 1100,
+  "fitness": 0.8387157464212679,
+  "conformance": 0.8507157464212679,
+  "penalty": 0.012,
+  "conformance_test": 0.8541666666666666,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 2,
+  "seconds": 106.38709480001125,
+  "cpu_seconds": 104.890625,
+  "policy": "IF 9 <= MAX(waiting_2, priority, ENABLED) THEN FIRE process ELSE (IF MEAN(waiting_2, priority, ALL) >= MEAN(waiting_1, priority, ALL) THEN FIRE process ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     9
+    ],
+    [
+     "Max",
+     "waiting_2",
+     "priority",
+     "ENABLED"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">=",
+     [
+      "Mean",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Mean",
+      "waiting_1",
+      "priority",
+      "ALL"
+     ]
+    ],
+    [
+     "Fire",
+     "process"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF 9 <= MAX(waiting_2, priority, ENABLED)\n    THEN FIRE(process)\nELSE IF MEAN(waiting_2, priority, ALL) >= MEAN(waiting_1,\n           priority, ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 1200,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 0.9963235294117647,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 55.0032231999794,
+  "cpu_seconds": 54.28125,
+  "policy": "IF (MAX(waiting_2, priority, ENABLED) >= MAX(waiting_1, priority, ALL) AND MEAN(waiting_1, priority, ALL) <= 8) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "And",
+    [
+     "Compare",
+     ">=",
+     [
+      "Max",
+      "waiting_2",
+      "priority",
+      "ENABLED"
+     ],
+     [
+      "Max",
+      "waiting_1",
+      "priority",
+      "ALL"
+     ]
+    ],
+    [
+     "Compare",
+     "<=",
+     [
+      "Mean",
+      "waiting_1",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Number",
+      8
+     ]
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_2, priority, ENABLED) >= MAX(waiting_1, priority,\n      ALL) AND MEAN(waiting_1, priority, ALL) <= 8\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 1300,
+  "fitness": 0.8275357873210634,
+  "conformance": 0.8425357873210634,
+  "penalty": 0.015,
+  "conformance_test": 0.7965686274509804,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 2,
+  "seconds": 88.4301381999976,
+  "cpu_seconds": 86.9375,
+  "policy": "IF (CLOCK - MAX(waiting_2, priority, ALL)) < COUNT(completed, ALL) THEN FIRE process ELSE (IF 8 <= SUM(waiting_1, priority, ALL) THEN postpone ELSE (FIRE process))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<",
+    [
+     "Sub",
+     [
+      "Clock"
+     ],
+     [
+      "Max",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ]
+    ],
+    [
+     "Count",
+     "completed",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<=",
+     [
+      "Number",
+      8
+     ],
+     [
+      "Sum",
+      "waiting_1",
+      "priority",
+      "ALL"
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "process"
+    ]
+   ]
+  ],
+  "listing": "IF CLOCK - MAX(waiting_2, priority, ALL) < COUNT(completed, ALL)\n    THEN FIRE(process)\nELSE IF 8 <= SUM(waiting_1, priority, ALL)\n    THEN POSTPONE\nELSE FIRE(process)"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 1400,
+  "fitness": 0.8695255623721881,
+  "conformance": 0.8875255623721882,
+  "penalty": 0.018,
+  "conformance_test": 0.8811274509803921,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 3,
+  "seconds": 84.65559439995559,
+  "cpu_seconds": 83.1875,
+  "policy": "IF 2 >= (MAX(waiting_2, priority, ALL) - COUNT(waiting_1, ALL)) THEN postpone ELSE (IF 4 >= CLOCK THEN FIRE process ELSE (IF MAX(waiting_1, priority, ALL) <= 7 THEN FIRE process ELSE (postpone)))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Number",
+     2
+    ],
+    [
+     "Sub",
+     [
+      "Max",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Count",
+      "waiting_1",
+      "ALL"
+     ]
+    ]
+   ],
+   [
+    "Postpone"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">=",
+     [
+      "Number",
+      4
+     ],
+     [
+      "Clock"
+     ]
+    ],
+    [
+     "Fire",
+     "process"
+    ],
+    [
+     "IfThenElse",
+     [
+      "Compare",
+      "<=",
+      [
+       "Max",
+       "waiting_1",
+       "priority",
+       "ALL"
+      ],
+      [
+       "Number",
+       7
+      ]
+     ],
+     [
+      "Fire",
+      "process"
+     ],
+     [
+      "Postpone"
+     ]
+    ]
+   ]
+  ],
+  "listing": "IF 2 >= MAX(waiting_2, priority, ALL) - COUNT(waiting_1, ALL)\n    THEN POSTPONE\nELSE IF 4 >= CLOCK\n    THEN FIRE(process)\nELSE IF MAX(waiting_1, priority, ALL) <= 7\n    THEN FIRE(process)\nELSE POSTPONE"
+ },
+ {
+  "process": "priority",
+  "pre_knowledge": "No",
+  "ga_seed": 1500,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 489,
+  "decisions_test": 816,
+  "rules": 1,
+  "seconds": 99.11394880001899,
+  "cpu_seconds": 97.4375,
+  "policy": "IF MAX(waiting_1, priority, ALL) <= (MAX(waiting_2, priority, ALL) * COUNT(arrival, ALL)) THEN FIRE process ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Max",
+     "waiting_1",
+     "priority",
+     "ALL"
+    ],
+    [
+     "Mul",
+     [
+      "Max",
+      "waiting_2",
+      "priority",
+      "ALL"
+     ],
+     [
+      "Count",
+      "arrival",
+      "ALL"
+     ]
+    ]
+   ],
+   [
+    "Fire",
+    "process"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MAX(waiting_1, priority, ALL) <= MAX(waiting_2, priority,\n      ALL) * COUNT(arrival, ALL)\n    THEN FIRE(process)\nELSE POSTPONE"
+ }
+]

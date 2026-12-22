@@ -76,7 +76,8 @@ P_CROSSOVER   = shared.P_CROSSOVER
 P_MUTATION    = shared.P_MUTATION
 MAX_DEPTH     = shared.MAX_DEPTH
 ELITE_K       = shared.ELITE_K
-N_ROLLOUTS    = 7
+# 18 x 60 yields 504 decision points.
+N_ROLLOUTS    = 18
 HORIZON       = shared.HORIZON
 COSMETIC_CONFIG = shared.COSMETIC_CONFIG
 SCALE_CONFIG = shared.SCALE_CONFIG
@@ -99,7 +100,7 @@ def make_sl_assembly_system(seed: int = 42) -> GymProblem:
     *seed* drives the arrival streams and the deadline draws, so different
     rollouts see different workloads instead of replaying one identical trace.
     """
-    pn = GymProblem(allow_postpone=True, causal_rl=False)
+    pn = GymProblem(allow_postpone=True)
     rng = np.random.default_rng(seed)
     pn.rng = rng
 

@@ -15,5 +15,5 @@ Thumbs.db
 # tracked.
 evaluation_results/
 
-# Checkpoints and logs of bpi2012_train.py; the selected policy is in data/.
-bpi2012_training/
+# Checkpoints and logs of training; the selected policies are in data/.
+*_training/

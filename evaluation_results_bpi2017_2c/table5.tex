@@ -1,0 +1,131 @@
+\documentclass{article}
+\usepackage[paperwidth=297mm,paperheight=340mm,margin=12mm]{geometry}
+\usepackage{xcolor,listings,booktabs,array}
+\pagestyle{empty}
+\definecolor{kw}{HTML}{5B2C83}\definecolor{op}{HTML}{1F4E9E}
+\definecolor{feat}{HTML}{1B7F6B}\definecolor{act}{HTML}{A03A2A}
+\lstdefinelanguage{policy}{
+  morekeywords={IF,THEN,ELSE}, morekeywords=[2]{AND,OR,NOT},
+  morekeywords=[3]{COUNT,SUM,MIN,MAX,MEAN,CLOCK}, morekeywords=[4]{FIRE,POSTPONE},
+  alsoletter={_}, sensitive=true}
+\lstset{language=policy, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  keywordstyle=\color{kw}\bfseries, keywordstyle=[2]\color{op}\bfseries,
+  keywordstyle=[3]\color{feat}\bfseries, keywordstyle=[4]\color{act}\bfseries,
+  aboveskip=2pt, belowskip=2pt}
+\begin{document}
+\begin{tabular}{@{}llp{0.40\linewidth}p{0.40\linewidth}@{}}
+\toprule
+\textbf{Policy} & \textbf{Pre-know.} & \textbf{Seed policy} & \textbf{Discovered policy} \\
+\midrule
+$\pi_{\mathit{SPT}}$ & No &
+\begin{lstlisting}
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(complete_application_1.3)
+ELSE IF 0.25 <= CLOCK / COUNT(resource_0.61, ALL)
+    THEN POSTPONE
+ELSE IF 0.99 < SUM(resource_0.61, factor, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(call_incomplete_files_1.3)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF COUNT(resource_0.61, ENABLED) = SUM(call_after_offers,
+      processing_time, ALL)
+    THEN FIRE(complete_application_1.3)
+ELSE IF 4 != 5 AND COUNT(call_after_offers, ALL) <
+           SUM(call_incomplete_files, processing_time, ALL)
+    THEN FIRE(call_incomplete_files_0.61)
+ELSE IF COUNT(shortened_completion, ALL) > MAX(resource_0.61,
+           factor, ALL)
+    THEN FIRE(call_after_offers_1.3)
+ELSE IF COUNT(resource_1.3, ALL) = COUNT(resource_1.3, ALL) AND
+           COUNT(call_after_offers, ALL) <
+           MEAN(validate_application, processing_time, ALL)
+    THEN FIRE(validate_application_0.61)
+ELSE FIRE(call_after_offers_0.61)
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}
+IF COUNT(call_after_offers, ALL) > 0
+    THEN FIRE(call_after_offers_0.61)
+ELSE FIRE(complete_application_0.61)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF MEAN(complete_application, processing_time, ALL) *
+      COUNT(complete_application, ALL) >= MEAN(resource_0.61,
+      factor, ALL)
+    THEN FIRE(call_after_offers_1.3)
+ELSE IF COUNT(call_after_offers, ALL) > 0
+    THEN FIRE(call_after_offers_0.61)
+ELSE IF SUM(handle_leads, processing_time, ALL) !=
+           COUNT(resource_0.61, ALL) /
+           MAX(call_incomplete_files, processing_time, ENABLED)
+    THEN FIRE(call_incomplete_files_0.61)
+ELSE IF 0.25 < COUNT(complete_application, ENABLED)
+    THEN FIRE(complete_application_0.61)
+ELSE FIRE(validate_application_0.61)
+\end{lstlisting}
+\\
+\midrule
+$\pi_{\mathit{DCL}}$ & No &
+\begin{lstlisting}
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(complete_application_1.3)
+ELSE IF 0.25 <= CLOCK / COUNT(resource_0.61, ALL)
+    THEN POSTPONE
+ELSE IF 0.99 < SUM(resource_0.61, factor, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(call_incomplete_files_1.3)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF COUNT(resource_0.61, ALL) < MAX(complete_application,
+      processing_time, ALL)
+    THEN FIRE(complete_application_1.3)
+ELSE IF COUNT(arrival, ALL) <= MIN(resource_0.61, factor,
+           ENABLED)
+    THEN FIRE(call_after_offers_1.3)
+ELSE IF SUM(complete_application, processing_time, ALL) <
+           COUNT(call_after_offers, ALL)
+    THEN FIRE(call_after_offers_0.61)
+ELSE IF COUNT(call_incomplete_files, ALL) =
+           MEAN(call_after_offers, processing_time, ALL) +
+           COUNT(resource_0.61, ALL)
+    THEN FIRE(call_incomplete_files_0.61)
+ELSE IF SUM(complete_application, processing_time, ALL) <=
+           COUNT(call_after_offers, ALL)
+    THEN FIRE(validate_application_0.61)
+ELSE FIRE(complete_application_0.61)
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}
+IF COUNT(call_after_offers, ALL) > 0
+    THEN FIRE(call_after_offers_0.61)
+ELSE FIRE(complete_application_0.61)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF MEAN(call_incomplete_files, processing_time, ALL) !=
+      COUNT(call_incomplete_files, ENABLED)
+    THEN FIRE(call_incomplete_files_0.61)
+ELSE IF COUNT(resource_0.61, ALL) < MAX(call_after_offers,
+           processing_time, ALL)
+    THEN FIRE(call_after_offers_1.3)
+ELSE IF COUNT(resource_0.61, ALL) < MAX(validate_application,
+           processing_time, ALL)
+    THEN FIRE(validate_application_1.3)
+ELSE IF COUNT(resource_0.61, ENABLED) >=
+           MIN(validate_application, processing_time, ENABLED) *
+           COUNT(complete_application, ALL)
+    THEN FIRE(validate_application_0.61)
+ELSE IF COUNT(call_after_offers, ALL) > 0
+    THEN FIRE(call_after_offers_0.61)
+ELSE FIRE(complete_application_0.61)
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{document}

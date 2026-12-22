@@ -1,0 +1,208 @@
+\documentclass{article}
+\usepackage[paperwidth=297mm,paperheight=450mm,margin=12mm]{geometry}
+\usepackage{xcolor,listings,booktabs,array}
+\pagestyle{empty}
+\definecolor{kw}{HTML}{5B2C83}\definecolor{op}{HTML}{1F4E9E}
+\definecolor{feat}{HTML}{1B7F6B}\definecolor{act}{HTML}{A03A2A}
+\lstdefinelanguage{policy}{
+  morekeywords={IF,THEN,ELSE}, morekeywords=[2]{AND,OR,NOT},
+  morekeywords=[3]{COUNT,SUM,MIN,MAX,MEAN,CLOCK}, morekeywords=[4]{FIRE,POSTPONE},
+  alsoletter={_}, sensitive=true}
+\lstset{language=policy, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  keywordstyle=\color{kw}\bfseries, keywordstyle=[2]\color{op}\bfseries,
+  keywordstyle=[3]\color{feat}\bfseries, keywordstyle=[4]\color{act}\bfseries,
+  aboveskip=2pt, belowskip=2pt}
+\begin{document}
+\begin{tabular}{@{}llp{0.40\linewidth}p{0.40\linewidth}@{}}
+\toprule
+\textbf{Policy} & \textbf{Pre-know.} & \textbf{Seed policy} & \textbf{Discovered policy} \\
+\midrule
+$\pi_{\mathit{SPT}}$ & No &
+\begin{lstlisting}
+IF COUNT(refund_special_voucher, ALL) != CLOCK * CLOCK
+    THEN FIRE(refund_standard_voucher_0.49)
+ELSE IF 0.25 <= CLOCK / COUNT(resource_0.49, ALL)
+    THEN POSTPONE
+ELSE IF 0.99 < SUM(resource_0.49, factor, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(create_credit_memo_0.49)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF 3 >= MIN(fill_credit_memo, processing_time, ALL)
+    THEN FIRE(fill_credit_memo_0.49)
+ELSE IF 0.15 < SUM(reissue_invoice, processing_time, ALL)
+    THEN FIRE(reissue_invoice_0.49)
+ELSE IF SUM(reject_invoice, processing_time, ALL) !=
+           COUNT(enter_credit_memo, ALL)
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE IF COUNT(confirm_payment, ENABLED) >
+           COUNT(enter_credit_memo, ALL)
+    THEN FIRE(confirm_payment_0.49)
+ELSE IF MAX(invoice_entry, processing_time, ALL) <=
+           COUNT(resource_2.65, ALL)
+    THEN FIRE(complete_customer_memo_0.76)
+ELSE FIRE(invoice_entry_0.49)
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}
+IF COUNT(reissue_invoice, ALL) > 0
+    THEN FIRE(reissue_invoice_0.49)
+ELSE FIRE(invoice_entry_0.49)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF CLOCK / CLOCK = COUNT(fill_credit_memo, ALL)
+    THEN FIRE(fill_credit_memo_0.49)
+ELSE IF COUNT(reissue_invoice, ALL) > 0
+    THEN FIRE(reissue_invoice_0.49)
+ELSE IF COUNT(reissue_invoice, ALL) > 0
+    THEN FIRE(reissue_invoice_0.49)
+ELSE IF COUNT(refund_customer, ALL) != COUNT(fill_credit_memo,
+           ALL)
+    THEN FIRE(refund_customer_0.49)
+ELSE IF MAX(enter_credit_memo, processing_time, ALL) *
+           MEAN(confirm_payment, processing_time, ALL) >=
+           SUM(reissue_invoice, processing_time, ALL)
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE IF MAX(enter_credit_memo, processing_time, ALL) *
+           MEAN(confirm_payment, processing_time, ALL) >=
+           SUM(reissue_invoice, processing_time, ALL)
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE IF MAX(enter_credit_memo, processing_time, ALL) *
+           MEAN(confirm_payment, processing_time, ALL) >=
+           MAX(reissue_invoice, processing_time, ALL)
+    THEN FIRE(confirm_payment_0.49)
+ELSE IF COUNT(refund_customer, ALL) != COUNT(fill_credit_memo,
+           ALL)
+    THEN FIRE(refund_customer_0.49)
+ELSE IF COUNT(approve_invoice, ENABLED) * COUNT(resource_2.65,
+           ENABLED) = COUNT(invoice_entry, ALL) OR
+           MAX(invoice_entry, processing_time, ALL) <=
+           MEAN(resource_0.76, factor, ALL)
+    THEN FIRE(complete_customer_memo_0.76)
+ELSE IF COUNT(refund_customer, ALL) != COUNT(fill_credit_memo,
+           ALL)
+    THEN FIRE(refund_customer_0.49)
+ELSE IF MAX(enter_credit_memo, processing_time, ALL) *
+           MEAN(confirm_payment, processing_time, ALL) >=
+           SUM(reissue_invoice, processing_time, ALL)
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE IF MAX(enter_credit_memo, processing_time, ALL) *
+           MEAN(confirm_payment, processing_time, ALL) >=
+           MAX(reissue_invoice, processing_time, ALL)
+    THEN FIRE(confirm_payment_0.49)
+ELSE IF MAX(enter_credit_memo, processing_time, ALL) *
+           MEAN(confirm_payment, processing_time, ALL) >=
+           MAX(reissue_invoice, processing_time, ALL)
+    THEN FIRE(confirm_payment_0.49)
+ELSE FIRE(invoice_entry_0.49)
+\end{lstlisting}
+\\
+\midrule
+$\pi_{\mathit{DCL}}$ & No &
+\begin{lstlisting}
+IF COUNT(refund_special_voucher, ALL) != CLOCK * CLOCK
+    THEN FIRE(refund_standard_voucher_0.49)
+ELSE IF 0.25 <= CLOCK / COUNT(resource_0.49, ALL)
+    THEN POSTPONE
+ELSE IF 0.99 < SUM(resource_0.49, factor, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(create_credit_memo_0.49)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF 0.55 <= MEAN(check_payment, processing_time, ALL)
+    THEN FIRE(check_payment_0.49)
+ELSE IF SUM(check_payment, processing_time, ENABLED) <
+           MAX(fill_credit_memo, processing_time, ALL)
+    THEN FIRE(fill_credit_memo_0.49)
+ELSE IF MIN(confirm_payment, processing_time, ALL) <=
+           COUNT(approve_invoice, ALL) * MIN(check_payment,
+           processing_time, ALL)
+    THEN FIRE(approve_invoice_0.76)
+ELSE IF MEAN(enter_credit_memo, processing_time, ALL) <
+           COUNT(confirm_payment, ALL)
+    THEN FIRE(confirm_payment_0.49)
+ELSE IF SUM(reject_invoice, processing_time, ALL) -
+           COUNT(enter_credit_memo, ENABLED) >= 0.2
+    THEN FIRE(reject_invoice_0.76)
+ELSE IF COUNT(refund_standard_voucher, ALL) != COUNT(arrival,
+           ALL) * COUNT(reissue_invoice, ALL) OR CLOCK / CLOCK =
+           COUNT(approve_invoice, ALL)
+    THEN FIRE(reissue_invoice_0.49)
+ELSE IF CLOCK / CLOCK = 6 OR MAX(enter_credit_memo,
+           processing_time, ALL) + CLOCK >
+           COUNT(refund_standard_voucher, ALL)
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE IF MEAN(enter_credit_memo, processing_time, ALL) <
+           COUNT(confirm_payment, ALL)
+    THEN FIRE(confirm_payment_0.49)
+ELSE IF SUM(reject_invoice, processing_time, ALL) -
+           COUNT(enter_credit_memo, ENABLED) >= 0.2
+    THEN FIRE(reject_invoice_0.76)
+ELSE IF COUNT(refund_standard_voucher, ALL) !=
+           COUNT(approve_invoice, ALL) * COUNT(reissue_invoice,
+           ALL) OR CLOCK / CLOCK = COUNT(approve_invoice, ALL)
+    THEN FIRE(reissue_invoice_0.49)
+ELSE IF MEAN(enter_credit_memo, processing_time, ALL) <
+           COUNT(confirm_payment, ALL)
+    THEN FIRE(confirm_payment_0.49)
+ELSE IF SUM(reject_invoice, processing_time, ALL) -
+           COUNT(enter_credit_memo, ENABLED) >= 0.2
+    THEN FIRE(reject_invoice_0.76)
+ELSE IF CLOCK / CLOCK = 6 OR MAX(enter_credit_memo,
+           processing_time, ALL) + CLOCK >
+           COUNT(refund_standard_voucher, ALL)
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE FIRE(invoice_entry_0.49)
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}
+IF COUNT(reissue_invoice, ALL) > 0
+    THEN FIRE(reissue_invoice_0.49)
+ELSE FIRE(invoice_entry_0.49)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF CLOCK / MIN(resource_0.49, factor, ENABLED) < CLOCK *
+      MEAN(fill_credit_memo, processing_time, ALL)
+    THEN FIRE(fill_credit_memo_0.49)
+ELSE IF COUNT(reissue_invoice, ALL) > 0
+    THEN FIRE(reissue_invoice_0.49)
+ELSE IF SUM(create_credit_memo, processing_time, ALL) > 0.95
+    THEN FIRE(create_credit_memo_0.49)
+ELSE IF COUNT(reissue_invoice, ALL) < COUNT(refund_customer,
+           ALL)
+    THEN FIRE(refund_customer_0.49)
+ELSE IF COUNT(refund_customer, ALL) != COUNT(enter_credit_memo,
+           ALL) / CLOCK
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE IF COUNT(reissue_invoice, ALL) < COUNT(refund_customer,
+           ALL)
+    THEN FIRE(refund_customer_0.49)
+ELSE IF MEAN(check_payment, processing_time, ENABLED) != 0
+    THEN FIRE(check_payment_0.49)
+ELSE IF SUM(create_credit_memo, processing_time, ALL) > 0.95
+    THEN FIRE(create_credit_memo_0.49)
+ELSE IF COUNT(refund_customer, ALL) != COUNT(enter_credit_memo,
+           ALL) / CLOCK
+    THEN FIRE(enter_credit_memo_0.49)
+ELSE IF COUNT(reissue_invoice, ALL) > 0
+    THEN FIRE(reissue_invoice_0.49)
+ELSE IF COUNT(reissue_invoice, ALL) < COUNT(refund_customer,
+           ALL)
+    THEN FIRE(refund_customer_0.49)
+ELSE IF CLOCK <= MAX(create_credit_memo, processing_time, ALL)
+           AND 7 != COUNT(resource_0.49, ALL)
+    THEN FIRE(invoice_entry_2.65)
+ELSE IF 0.99 >= MAX(invoice_entry, processing_time, ALL)
+    THEN FIRE(complete_customer_memo_0.76)
+ELSE FIRE(invoice_entry_0.49)
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{document}

@@ -1,0 +1,27 @@
+\begin{table*}[t]
+  \centering
+  \captionsetup{font={sf,small}, labelfont={bf,color=scolor}, labelsep=colon}
+  \caption{DPDGen results for the semi-synthetic processes from the BPI2012 and BPI2017 event logs with 2 and 4 resource pools (normative policy in parentheses), without pre-knowledge. \emph{Best run} is the run with the highest fitness out of 20; \emph{Separate log} is its conformance on a log that is not used during discovery. \emph{All runs} gives the mean and standard deviation of the conformance over the 20 runs. \emph{Total time in system} is the time that all cases together spend in the process during an 8-hour day, averaged over 200 simulated days, under the normative and the discovered policy. \emph{Time} is the mean compute time per run.}
+  \label{tab:quantitative_bpi}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.05}
+  \begin{tabular}{@{}l c r r r r c r r r@{}}
+  \toprule
+   &  & \multicolumn{4}{c}{\textbf{Best run}} & \textbf{All runs} & \multicolumn{2}{c}{\textbf{Total time in system}} & \\
+  \cmidrule(lr){3-6}\cmidrule(lr){7-7}\cmidrule(lr){8-9}
+   &  &  &  &  &  &  & \textbf{Normative} & \textbf{Discovered} & \textbf{Time} \\
+  \textbf{Process} & \textbf{Pools} & \textbf{Fitness} & \textbf{Conformance} & \textbf{Penalty} & \textbf{Separate log} & \textbf{Conformance} & \textbf{(h/day)} & \textbf{(h/day)} & \textbf{(s)} \\
+  \midrule
+  \multirow{2}{*}{\begin{tabular}{@{}l@{}}BPI2012\\($\pi_{SPT}$)\end{tabular}} & 2 & \textbf{0.950} & 1.000 & 0.050 & 0.999 & 0.982 $\pm$ 0.015 & 52.5 & 52.5 & 75 \\
+   & 4 & \textbf{0.908} & 0.958 & 0.050 & 0.955 & 0.892 $\pm$ 0.041 & 51.1 & 52.8 & 126 \\
+  \multirow{2}{*}{\begin{tabular}{@{}l@{}}BPI2012\\($\pi_{DCL}$)\end{tabular}} & 2 & \textbf{0.926} & 0.976 & 0.050 & 0.942 & 0.972 $\pm$ 0.004 & 52.2 & 53.1 & 75 \\
+   & 4 & \textbf{0.817} & 0.867 & 0.050 & 0.818 & 0.820 $\pm$ 0.031 & 51.8 & 52.3 & 123 \\
+  \addlinespace
+  \multirow{2}{*}{\begin{tabular}{@{}l@{}}BPI2017\\($\pi_{SPT}$)\end{tabular}} & 2 & \textbf{0.946} & 0.996 & 0.050 & 0.995 & 0.983 $\pm$ 0.021 & 49.8 & 49.9 & 118 \\
+   & 4 & \textbf{0.923} & 0.973 & 0.050 & 0.965 & 0.895 $\pm$ 0.046 & 50.4 & 50.3 & 167 \\
+  \multirow{2}{*}{\begin{tabular}{@{}l@{}}BPI2017\\($\pi_{DCL}$)\end{tabular}} & 2 & \textbf{0.918} & 0.968 & 0.050 & 0.893 & 0.954 $\pm$ 0.016 & 49.7 & 47.0 & 104 \\
+   & 4 & \textbf{0.788} & 0.838 & 0.050 & 0.799 & 0.787 $\pm$ 0.023 & 49.5 & 48.7 & 207 \\
+  \bottomrule
+  \end{tabular}
+\end{table*}

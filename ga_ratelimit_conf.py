@@ -83,7 +83,7 @@ P_CROSSOVER   = shared.P_CROSSOVER
 P_MUTATION    = shared.P_MUTATION
 MAX_DEPTH     = shared.MAX_DEPTH
 ELITE_K       = shared.ELITE_K
-# 8 x 60 yields 486 decision points.
+# 8 x 60 yields 487 decision points.
 N_ROLLOUTS    = 8
 HORIZON       = shared.HORIZON
 
@@ -100,7 +100,7 @@ def make_ratelimit_system(seed: int = 42) -> GymProblem:
     *seed* drives both arrival streams, so rollouts see different workloads
     instead of replaying one identical trace.
     """
-    pn  = GymProblem(allow_postpone=True, causal_rl=False)
+    pn  = GymProblem(allow_postpone=True)
     rng = np.random.default_rng(seed)
     pn.rng = rng
 

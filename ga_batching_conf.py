@@ -111,7 +111,7 @@ def make_batching_system(seed: int = 42) -> GymProblem:
     *seed* drives the arrival stream, so different rollouts see different
     workloads instead of replaying one identical trace.
     """
-    pn  = GymProblem(allow_postpone=True, causal_rl=False)
+    pn  = GymProblem(allow_postpone=True)
     rng = np.random.default_rng(seed)
     pn.rng = rng
 

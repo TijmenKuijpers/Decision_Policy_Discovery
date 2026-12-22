@@ -1,0 +1,1192 @@
+[
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 42,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 38.18149509996874,
+  "cpu_seconds": 36.03125,
+  "policy": "IF 4 <= COUNT(ready, ALL) THEN FIRE transporting ELSE (IF 0.5 > MEAN(truck, status, ALL) THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     4
+    ],
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">",
+     [
+      "Number",
+      0.5
+     ],
+     [
+      "Mean",
+      "truck",
+      "status",
+      "ALL"
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE IF 0.5 > MEAN(truck, status, ALL)\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 7,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 53.44456680002622,
+  "cpu_seconds": 51.125,
+  "policy": "IF COUNT(ready, ALL) >= 4 THEN FIRE transporting ELSE (IF 0.3 >= SUM(truck, status, ALL) THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">=",
+     [
+      "Number",
+      0.3
+     ],
+     [
+      "Sum",
+      "truck",
+      "status",
+      "ALL"
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ALL) >= 4\n    THEN FIRE(transporting)\nELSE IF 0.3 >= SUM(truck, status, ALL)\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 13,
+  "fitness": 0.992,
+  "conformance": 1.0,
+  "penalty": 0.008,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 1,
+  "seconds": 39.825333899992984,
+  "cpu_seconds": 37.40625,
+  "policy": "IF (MIN(truck, status, ENABLED) >= 0.7 OR 4 <= COUNT(ready, ALL)) THEN FIRE transporting ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Or",
+    [
+     "Compare",
+     ">=",
+     [
+      "Min",
+      "truck",
+      "status",
+      "ENABLED"
+     ],
+     [
+      "Number",
+      0.7
+     ]
+    ],
+    [
+     "Compare",
+     "<=",
+     [
+      "Number",
+      4
+     ],
+     [
+      "Count",
+      "ready",
+      "ALL"
+     ]
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF MIN(truck, status, ENABLED) >= 0.7 OR 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 101,
+  "fitness": 0.992,
+  "conformance": 1.0,
+  "penalty": 0.008,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 1,
+  "seconds": 39.04936320002889,
+  "cpu_seconds": 36.9375,
+  "policy": "IF (0 = SUM(truck, status, ENABLED) AND 4 > COUNT(ready, ALL)) THEN postpone ELSE (FIRE transporting)",
+  "tree": [
+   "IfThenElse",
+   [
+    "And",
+    [
+     "Compare",
+     "=",
+     [
+      "Number",
+      0
+     ],
+     [
+      "Sum",
+      "truck",
+      "status",
+      "ENABLED"
+     ]
+    ],
+    [
+     "Compare",
+     ">",
+     [
+      "Number",
+      4
+     ],
+     [
+      "Count",
+      "ready",
+      "ALL"
+     ]
+    ]
+   ],
+   [
+    "Postpone"
+   ],
+   [
+    "Fire",
+    "transporting"
+   ]
+  ],
+  "listing": "IF 0 = SUM(truck, status, ENABLED) AND 4 > COUNT(ready, ALL)\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 2024,
+  "fitness": 0.8637637474541752,
+  "conformance": 0.8757637474541752,
+  "penalty": 0.012,
+  "conformance_test": 0.8602150537634409,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 50.078103100007866,
+  "cpu_seconds": 46.1875,
+  "policy": "IF COUNT(ready, ALL) = COUNT(delivered, ALL) THEN FIRE transporting ELSE (IF MEAN(truck, status, ALL) != 0 THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "=",
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ],
+    [
+     "Count",
+     "delivered",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "!=",
+     [
+      "Mean",
+      "truck",
+      "status",
+      "ALL"
+     ],
+     [
+      "Number",
+      0
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ALL) = COUNT(delivered, ALL)\n    THEN FIRE(transporting)\nELSE IF MEAN(truck, status, ALL) != 0\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 100,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 47.213007499987725,
+  "cpu_seconds": 44.609375,
+  "policy": "IF 0.9 <= MEAN(truck, status, ENABLED) THEN FIRE transporting ELSE (IF 4 <= COUNT(ready, ALL) THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     0.9
+    ],
+    [
+     "Mean",
+     "truck",
+     "status",
+     "ENABLED"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<=",
+     [
+      "Number",
+      4
+     ],
+     [
+      "Count",
+      "ready",
+      "ALL"
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF 0.9 <= MEAN(truck, status, ENABLED)\n    THEN FIRE(transporting)\nELSE IF 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 200,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 43.954230799979996,
+  "cpu_seconds": 41.296875,
+  "policy": "IF COUNT(ready, ALL) >= 4 THEN FIRE transporting ELSE (IF SUM(truck, status, ALL) < 0.5 THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<",
+     [
+      "Sum",
+      "truck",
+      "status",
+      "ALL"
+     ],
+     [
+      "Number",
+      0.5
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ALL) >= 4\n    THEN FIRE(transporting)\nELSE IF SUM(truck, status, ALL) < 0.5\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 300,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 42.09222180000506,
+  "cpu_seconds": 40.5,
+  "policy": "IF 4 <= COUNT(ready, ALL) THEN FIRE transporting ELSE (IF MIN(truck, status, ALL) < 0.25 THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     4
+    ],
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<",
+     [
+      "Min",
+      "truck",
+      "status",
+      "ALL"
+     ],
+     [
+      "Number",
+      0.25
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE IF MIN(truck, status, ALL) < 0.25\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 400,
+  "fitness": 0.988,
+  "conformance": 1.0,
+  "penalty": 0.012,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 54.59391200001119,
+  "cpu_seconds": 51.0,
+  "policy": "IF COUNT(ready, ALL) >= 4 THEN FIRE transporting ELSE (IF SUM(truck, status, ALL) >= COUNT(waiting, ALL) THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">=",
+     [
+      "Sum",
+      "truck",
+      "status",
+      "ALL"
+     ],
+     [
+      "Count",
+      "waiting",
+      "ALL"
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ALL) >= 4\n    THEN FIRE(transporting)\nELSE IF SUM(truck, status, ALL) >= COUNT(waiting, ALL)\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 500,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 43.92963490000693,
+  "cpu_seconds": 40.765625,
+  "policy": "IF COUNT(ready, ENABLED) >= 4 THEN FIRE transporting ELSE (IF MEAN(truck, status, ENABLED) = 0 THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ENABLED"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "=",
+     [
+      "Mean",
+      "truck",
+      "status",
+      "ENABLED"
+     ],
+     [
+      "Number",
+      0
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ENABLED) >= 4\n    THEN FIRE(transporting)\nELSE IF MEAN(truck, status, ENABLED) = 0\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 600,
+  "fitness": 0.992,
+  "conformance": 1.0,
+  "penalty": 0.008,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 1,
+  "seconds": 34.53106079995632,
+  "cpu_seconds": 32.671875,
+  "policy": "IF (0.99 < SUM(truck, status, ALL) OR 4 <= COUNT(ready, ALL)) THEN FIRE transporting ELSE (postpone)",
+  "tree": [
+   "IfThenElse",
+   [
+    "Or",
+    [
+     "Compare",
+     "<",
+     [
+      "Number",
+      0.99
+     ],
+     [
+      "Sum",
+      "truck",
+      "status",
+      "ALL"
+     ]
+    ],
+    [
+     "Compare",
+     "<=",
+     [
+      "Number",
+      4
+     ],
+     [
+      "Count",
+      "ready",
+      "ALL"
+     ]
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "Postpone"
+   ]
+  ],
+  "listing": "IF 0.99 < SUM(truck, status, ALL) OR 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 700,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 38.02021149999928,
+  "cpu_seconds": 36.875,
+  "policy": "IF 4 <= COUNT(ready, ENABLED) THEN FIRE transporting ELSE (IF SUM(truck, status, ENABLED) >= 0.3 THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     4
+    ],
+    [
+     "Count",
+     "ready",
+     "ENABLED"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">=",
+     [
+      "Sum",
+      "truck",
+      "status",
+      "ENABLED"
+     ],
+     [
+      "Number",
+      0.3
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF 4 <= COUNT(ready, ENABLED)\n    THEN FIRE(transporting)\nELSE IF SUM(truck, status, ENABLED) >= 0.3\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 800,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 42.34137129998999,
+  "cpu_seconds": 39.234375,
+  "policy": "IF COUNT(ready, ALL) >= 4 THEN FIRE transporting ELSE (IF 0.4 < MEAN(truck, status, ALL) THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<",
+     [
+      "Number",
+      0.4
+     ],
+     [
+      "Mean",
+      "truck",
+      "status",
+      "ALL"
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ALL) >= 4\n    THEN FIRE(transporting)\nELSE IF 0.4 < MEAN(truck, status, ALL)\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 900,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 47.90927529998589,
+  "cpu_seconds": 46.1875,
+  "policy": "IF 4 <= COUNT(ready, ALL) THEN FIRE transporting ELSE (IF MAX(truck, status, ALL) < 1 THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     4
+    ],
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<",
+     [
+      "Max",
+      "truck",
+      "status",
+      "ALL"
+     ],
+     [
+      "Number",
+      1
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE IF MAX(truck, status, ALL) < 1\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 1000,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 44.571670999983326,
+  "cpu_seconds": 42.046875,
+  "policy": "IF COUNT(ready, ENABLED) >= 4 THEN FIRE transporting ELSE (IF 0.95 > MEAN(truck, status, ALL) THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ENABLED"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">",
+     [
+      "Number",
+      0.95
+     ],
+     [
+      "Mean",
+      "truck",
+      "status",
+      "ALL"
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ENABLED) >= 4\n    THEN FIRE(transporting)\nELSE IF 0.95 > MEAN(truck, status, ALL)\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 1100,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 34.46298160002334,
+  "cpu_seconds": 32.546875,
+  "policy": "IF 4 <= COUNT(ready, ALL) THEN FIRE transporting ELSE (IF MEAN(truck, status, ALL) < 0.15 THEN postpone ELSE (FIRE transporting))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     4
+    ],
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<",
+     [
+      "Mean",
+      "truck",
+      "status",
+      "ALL"
+     ],
+     [
+      "Number",
+      0.15
+     ]
+    ],
+    [
+     "Postpone"
+    ],
+    [
+     "Fire",
+     "transporting"
+    ]
+   ]
+  ],
+  "listing": "IF 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE IF MEAN(truck, status, ALL) < 0.15\n    THEN POSTPONE\nELSE FIRE(transporting)"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 1200,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 51.550540999975055,
+  "cpu_seconds": 48.171875,
+  "policy": "IF 4 <= COUNT(ready, ALL) THEN FIRE transporting ELSE (IF 0.95 < SUM(truck, status, ENABLED) THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    "<=",
+    [
+     "Number",
+     4
+    ],
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<",
+     [
+      "Number",
+      0.95
+     ],
+     [
+      "Sum",
+      "truck",
+      "status",
+      "ENABLED"
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF 4 <= COUNT(ready, ALL)\n    THEN FIRE(transporting)\nELSE IF 0.95 < SUM(truck, status, ENABLED)\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 1300,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 46.675736199948005,
+  "cpu_seconds": 43.46875,
+  "policy": "IF SUM(truck, status, ALL) >= 0.75 THEN FIRE transporting ELSE (IF COUNT(ready, ALL) >= 4 THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Sum",
+     "truck",
+     "status",
+     "ALL"
+    ],
+    [
+     "Number",
+     0.75
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">=",
+     [
+      "Count",
+      "ready",
+      "ALL"
+     ],
+     [
+      "Number",
+      4
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF SUM(truck, status, ALL) >= 0.75\n    THEN FIRE(transporting)\nELSE IF COUNT(ready, ALL) >= 4\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 1400,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 45.772125599964056,
+  "cpu_seconds": 44.265625,
+  "policy": "IF COUNT(ready, ALL) >= 4 THEN FIRE transporting ELSE (IF MAX(truck, status, ALL) >= 0.25 THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     ">=",
+     [
+      "Max",
+      "truck",
+      "status",
+      "ALL"
+     ],
+     [
+      "Number",
+      0.25
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ALL) >= 4\n    THEN FIRE(transporting)\nELSE IF MAX(truck, status, ALL) >= 0.25\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ },
+ {
+  "process": "batching",
+  "pre_knowledge": "No",
+  "ga_seed": 1500,
+  "fitness": 0.99,
+  "conformance": 1.0,
+  "penalty": 0.01,
+  "conformance_test": 1.0,
+  "decisions": 491,
+  "decisions_test": 279,
+  "rules": 2,
+  "seconds": 47.040614300000016,
+  "cpu_seconds": 43.5,
+  "policy": "IF COUNT(ready, ALL) >= 4 THEN FIRE transporting ELSE (IF 0.15 <= MIN(truck, status, ALL) THEN FIRE transporting ELSE (postpone))",
+  "tree": [
+   "IfThenElse",
+   [
+    "Compare",
+    ">=",
+    [
+     "Count",
+     "ready",
+     "ALL"
+    ],
+    [
+     "Number",
+     4
+    ]
+   ],
+   [
+    "Fire",
+    "transporting"
+   ],
+   [
+    "IfThenElse",
+    [
+     "Compare",
+     "<=",
+     [
+      "Number",
+      0.15
+     ],
+     [
+      "Min",
+      "truck",
+      "status",
+      "ALL"
+     ]
+    ],
+    [
+     "Fire",
+     "transporting"
+    ],
+    [
+     "Postpone"
+    ]
+   ]
+  ],
+  "listing": "IF COUNT(ready, ALL) >= 4\n    THEN FIRE(transporting)\nELSE IF 0.15 <= MIN(truck, status, ALL)\n    THEN FIRE(transporting)\nELSE POSTPONE"
+ }
+]

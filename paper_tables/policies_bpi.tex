@@ -1,0 +1,608 @@
+\begin{table*}[p]
+\centering
+\caption{BPI2012 with 2 resource pools: the discovered policy of the best run (highest fitness out of 20) for the normative policies $\pi_{SPT}$ (conformance 1.000) and $\pi_{DCL}$ (conformance 0.976), and the random seed policy both searches start from.}
+\label{tab:policies_bpi2012}
+\begin{lrbox}{\policybox}
+\begin{minipage}{17.8cm}
+\hrule height 0.8pt\vspace{3pt}
+\textbf{Seed policy (random)}
+\begin{lstlisting}
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(call_incomplete_files_0.86)
+ELSE IF 0.25 <= CLOCK / COUNT(resource_1.85, ALL)
+    THEN POSTPONE
+ELSE IF 0.99 < SUM(resource_1.85, factor, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(validate_application_0.86)
+\end{lstlisting}
+\par\vspace{2pt}\hrule\vspace{4pt}
+\begin{tabular}{@{}p{8.6cm} p{8.6cm}@{}}
+\textbf{Discovered policy for $\pi_{SPT}$} & \textbf{Discovered policy for $\pi_{DCL}$} \\
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(assess_fraud, ALL) > COUNT(resource_0.86, ALL) OR 8 >
+      MIN(call_after_offers, processing_time, ALL)
+    THEN FIRE(call_after_offers_0.86)
+ELSE IF 0 < CLOCK
+    THEN FIRE(call_after_offers_1.85)
+ELSE IF MAX(handle_leads, processing_time, ALL) < CLOCK
+    THEN FIRE(assess_fraud_0.86)
+ELSE IF MAX(handle_leads, processing_time, ALL) < CLOCK
+    THEN FIRE(handle_leads_0.86)
+ELSE IF COUNT(complete_application, ALL) != CLOCK * CLOCK OR
+           COUNT(handle_leads, ENABLED) = MAX(handle_leads,
+           processing_time, ALL) * MAX(call_incomplete_files,
+           processing_time, ALL)
+    THEN FIRE(call_incomplete_files_0.86)
+ELSE IF COUNT(complete_application, ALL) != CLOCK - CLOCK OR
+           COUNT(handle_leads, ALL) = MAX(handle_leads,
+           processing_time, ALL) * MAX(call_incomplete_files,
+           processing_time, ALL)
+    THEN FIRE(complete_application_0.86)
+ELSE IF MIN(handle_leads, processing_time, ALL) !=
+           MEAN(call_incomplete_files, processing_time, ALL)
+    THEN FIRE(handle_leads_0.86)
+ELSE IF MIN(handle_leads, processing_time, ALL) !=
+           MEAN(call_incomplete_files, processing_time, ALL)
+    THEN FIRE(handle_leads_1.85)
+ELSE IF 0.25 <= CLOCK / CLOCK
+    THEN FIRE(validate_application_0.86)
+ELSE IF SUM(resource_0.86, factor, ENABLED) - CLOCK < CLOCK
+    THEN FIRE(call_incomplete_files_1.85)
+ELSE IF MIN(handle_leads, processing_time, ENABLED) !=
+           COUNT(resource_1.85, ALL) * COUNT(assess_fraud, ALL)
+    THEN FIRE(complete_application_1.85)
+ELSE FIRE(validate_application_1.85)
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF 3 < COUNT(complete_application, ALL) OR
+      COUNT(call_after_offers, ALL) > MIN(validate_application,
+      processing_time, ALL) - CLOCK
+    THEN FIRE(handle_leads_0.86)
+ELSE IF COUNT(call_incomplete_files, ALL) <= 0.99 OR
+           COUNT(call_incomplete_files, ENABLED) >
+           MIN(complete_application, processing_time, ALL)
+    THEN FIRE(call_after_offers_0.86)
+ELSE IF MAX(resource_1.85, factor, ENABLED) *
+           COUNT(call_after_offers, ALL) <= MIN(assess_fraud,
+           processing_time, ALL) * MAX(resource_1.85, factor,
+           ALL)
+    THEN FIRE(call_after_offers_1.85)
+ELSE IF 0.3 <= CLOCK / COUNT(resource_1.85, ALL)
+    THEN FIRE(handle_leads_0.86)
+ELSE IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(call_incomplete_files_0.86)
+ELSE IF 0.25 <= CLOCK / COUNT(resource_1.85, ALL)
+    THEN FIRE(handle_leads_1.85)
+ELSE IF SUM(handle_leads, processing_time, ENABLED) =
+           COUNT(resource_1.85, ALL) OR MAX(resource_1.85,
+           factor, ENABLED) * COUNT(call_after_offers, ALL) <=
+           MIN(assess_fraud, processing_time, ALL) *
+           MAX(resource_1.85, factor, ALL)
+    THEN FIRE(call_incomplete_files_1.85)
+ELSE IF 0.3 <= CLOCK / COUNT(resource_1.85, ALL)
+    THEN FIRE(complete_application_0.86)
+ELSE IF 0.5 <= 9
+    THEN FIRE(validate_application_0.86)
+ELSE IF MEAN(complete_application, processing_time, ALL) +
+           SUM(resource_1.85, factor, ALL) >=
+           MIN(validate_application, processing_time, ENABLED)
+    THEN FIRE(complete_application_1.85)
+ELSE IF 0.25 != MEAN(handle_leads, processing_time, ALL) /
+           COUNT(resource_1.85, ALL)
+    THEN FIRE(complete_application_0.86)
+ELSE FIRE(handle_leads_0.86)
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{lrbox}
+\fitpolicy{\textwidth}{0.92\textheight}
+\end{table*}
+
+\begin{table*}[p]
+\centering
+\caption{BPI2012 with 4 resource pools: the discovered policy of the best run (highest fitness out of 20) for the normative policies $\pi_{SPT}$ (conformance 0.958) and $\pi_{DCL}$ (conformance 0.867), and the random seed policy both searches start from.}
+\label{tab:policies_bpi2012_4c}
+\begin{lrbox}{\policybox}
+\begin{minipage}{17.8cm}
+\hrule height 0.8pt\vspace{3pt}
+\textbf{Seed policy (random)}
+\begin{lstlisting}
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(call_incomplete_files_0.88)
+ELSE IF 0.25 <= CLOCK - COUNT(in_progress, ALL)
+    THEN FIRE(call_after_offers_0.69)
+ELSE IF 0.99 < SUM(resource_0.88, factor, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(validate_application_1.1)
+\end{lstlisting}
+\par\vspace{2pt}\hrule\vspace{4pt}
+\begin{tabular}{@{}p{8.6cm} p{8.6cm}@{}}
+\textbf{Discovered policy for $\pi_{SPT}$} & \textbf{Discovered policy for $\pi_{DCL}$} \\
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(complete_application, ALL) != MIN(resource_1.1, factor,
+      ENABLED)
+    THEN FIRE(handle_leads_0.69)
+ELSE IF MIN(resource_0.69, factor, ENABLED) < COUNT(in_progress,
+           ALL) OR COUNT(handle_leads, ALL) < MAX(resource_1.1,
+           factor, ENABLED)
+    THEN FIRE(call_after_offers_0.69)
+ELSE IF 3 >= MIN(call_after_offers, processing_time, ALL)
+    THEN FIRE(call_after_offers_0.88)
+ELSE IF CLOCK / MEAN(complete_application, processing_time, ALL)
+           <= 7
+    THEN FIRE(call_after_offers_1.1)
+ELSE IF COUNT(validate_application, ALL) <= CLOCK OR
+           MEAN(call_after_offers, processing_time, ALL) <= 3
+    THEN FIRE(handle_leads_0.88)
+ELSE IF 3 >= MIN(call_after_offers, processing_time, ALL)
+    THEN FIRE(call_after_offers_0.88)
+ELSE IF COUNT(validate_application, ALL) <= CLOCK OR
+           MEAN(call_after_offers, processing_time, ALL) <= 3
+    THEN FIRE(handle_leads_0.88)
+ELSE IF 3 >= MIN(call_after_offers, processing_time, ALL)
+    THEN FIRE(call_after_offers_2.02)
+ELSE IF CLOCK / MEAN(complete_application, processing_time, ALL)
+           > 7
+    THEN FIRE(call_after_offers_1.1)
+ELSE IF MIN(resource_1.1, factor, ALL) /
+           SUM(validate_application, processing_time, ALL) >=
+           MAX(resource_0.69, factor, ENABLED) OR
+           COUNT(validate_application, ALL) =
+           MIN(call_after_offers, processing_time, ALL)
+    THEN FIRE(call_incomplete_files_0.69)
+ELSE IF MIN(resource_1.1, factor, ALL) /
+           SUM(validate_application, processing_time, ALL) >=
+           MAX(resource_0.69, factor, ENABLED) OR
+           COUNT(validate_application, ALL) =
+           MIN(call_after_offers, processing_time, ALL)
+    THEN FIRE(call_incomplete_files_0.88)
+ELSE IF COUNT(resource_0.69, ALL) <= CLOCK *
+           COUNT(resource_2.02, ALL)
+    THEN FIRE(handle_leads_1.1)
+ELSE IF COUNT(call_incomplete_files, ALL) !=
+           MAX(call_after_offers, processing_time, ALL)
+    THEN FIRE(complete_application_0.69)
+ELSE IF SUM(validate_application, processing_time, ALL) - CLOCK
+           <= COUNT(resource_0.88, ALL)
+    THEN FIRE(complete_application_0.88)
+ELSE IF COUNT(resource_2.02, ALL) > COUNT(resource_0.88, ALL) OR
+           COUNT(resource_2.02, ALL) >= MAX(call_after_offers,
+           processing_time, ALL)
+    THEN FIRE(validate_application_0.69)
+ELSE IF MIN(resource_0.69, factor, ENABLED) < COUNT(in_progress,
+           ALL) OR COUNT(handle_leads, ALL) < MAX(resource_1.1,
+           factor, ENABLED)
+    THEN FIRE(complete_application_1.1)
+ELSE IF COUNT(assess_fraud, ALL) * SUM(handle_leads,
+           processing_time, ALL) <= SUM(resource_2.02, factor,
+           ALL) AND CLOCK > MEAN(call_after_offers,
+           processing_time, ALL)
+    THEN FIRE(call_incomplete_files_2.02)
+ELSE IF MIN(resource_0.69, factor, ENABLED) < COUNT(in_progress,
+           ALL) OR COUNT(handle_leads, ALL) < MAX(resource_1.1,
+           factor, ENABLED)
+    THEN FIRE(complete_application_1.1)
+ELSE IF MIN(resource_1.1, factor, ALL) /
+           SUM(validate_application, processing_time, ALL) >=
+           MAX(resource_0.69, factor, ENABLED) OR
+           COUNT(validate_application, ALL) =
+           MIN(call_after_offers, processing_time, ALL)
+    THEN FIRE(handle_leads_2.02)
+ELSE IF COUNT(resource_0.69, ALL) <= CLOCK *
+           COUNT(resource_2.02, ALL)
+    THEN FIRE(complete_application_2.02)
+ELSE IF COUNT(assess_fraud, ALL) * SUM(handle_leads,
+           processing_time, ALL) <= SUM(resource_2.02, factor,
+           ALL) AND CLOCK > MEAN(call_after_offers,
+           processing_time, ALL)
+    THEN FIRE(call_incomplete_files_2.02)
+ELSE FIRE(validate_application_0.88)
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(call_incomplete_files_0.88)
+ELSE IF 0 < 3
+    THEN FIRE(handle_leads_0.88)
+ELSE IF COUNT(arrival, ALL) > 0.25 OR SUM(resource_2.02, factor,
+           ALL) > COUNT(resource_0.69, ENABLED)
+    THEN FIRE(call_incomplete_files_0.69)
+ELSE IF COUNT(arrival, ALL) > 0.25 OR SUM(resource_2.02, factor,
+           ALL) > COUNT(resource_0.69, ENABLED)
+    THEN FIRE(call_after_offers_0.88)
+ELSE IF CLOCK > COUNT(resource_2.02, ALL)
+    THEN FIRE(call_after_offers_0.69)
+ELSE IF CLOCK - COUNT(validate_application, ALL) != 7
+    THEN FIRE(call_incomplete_files_1.1)
+ELSE IF COUNT(call_after_offers, ALL) + COUNT(assess_fraud, ALL)
+           <= MEAN(handle_leads, processing_time, ALL)
+    THEN FIRE(complete_application_0.88)
+ELSE IF 0 < 3
+    THEN FIRE(handle_leads_0.69)
+ELSE IF COUNT(complete_application, ALL) >
+           COUNT(validate_application, ALL) / COUNT(in_progress,
+           ALL) AND SUM(assess_fraud, processing_time, ALL) < 9
+    THEN FIRE(handle_leads_2.02)
+ELSE IF 0 < 3
+    THEN FIRE(handle_leads_1.1)
+ELSE IF COUNT(resource_0.69, ALL) < SUM(resource_2.02, factor,
+           ALL)
+    THEN FIRE(assess_fraud_0.88)
+ELSE IF COUNT(resource_0.69, ALL) / COUNT(handle_leads, ALL) >
+           CLOCK - MEAN(complete_application, processing_time,
+           ENABLED) AND COUNT(assess_fraud, ENABLED) <= 8
+    THEN FIRE(call_after_offers_2.02)
+ELSE IF COUNT(resource_2.02, ALL) != CLOCK * CLOCK
+    THEN FIRE(complete_application_0.69)
+ELSE IF MAX(call_incomplete_files, processing_time, ENABLED) !=
+           MAX(validate_application, processing_time, ALL) OR
+           MIN(complete_application, processing_time, ALL) !=
+           COUNT(assess_fraud, ALL)
+    THEN FIRE(validate_application_0.69)
+ELSE IF COUNT(resource_0.69, ALL) / COUNT(handle_leads, ALL) >
+           CLOCK - MEAN(complete_application, processing_time,
+           ENABLED) AND COUNT(assess_fraud, ENABLED) <= 8
+    THEN FIRE(call_after_offers_2.02)
+ELSE IF CLOCK > COUNT(resource_2.02, ALL)
+    THEN FIRE(call_after_offers_1.1)
+ELSE IF COUNT(resource_2.02, ALL) != CLOCK * CLOCK
+    THEN FIRE(complete_application_0.69)
+ELSE IF 3 != MIN(validate_application, processing_time, ALL)
+    THEN FIRE(complete_application_1.1)
+ELSE IF 3 != MIN(validate_application, processing_time, ALL)
+    THEN FIRE(handle_leads_2.02)
+ELSE IF MAX(call_incomplete_files, processing_time, ENABLED) !=
+           MAX(validate_application, processing_time, ALL) OR
+           MIN(complete_application, processing_time, ALL) !=
+           COUNT(assess_fraud, ALL)
+    THEN FIRE(validate_application_0.88)
+ELSE FIRE(complete_application_2.02)
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{lrbox}
+\fitpolicy{\textwidth}{0.92\textheight}
+\end{table*}
+
+\begin{table*}[p]
+\centering
+\caption{BPI2017 with 2 resource pools: the discovered policy of the best run (highest fitness out of 20) for the normative policies $\pi_{SPT}$ (conformance 0.996) and $\pi_{DCL}$ (conformance 0.968), and the random seed policy both searches start from.}
+\label{tab:policies_bpi2017_2c}
+\begin{lrbox}{\policybox}
+\begin{minipage}{17.8cm}
+\hrule height 0.8pt\vspace{3pt}
+\textbf{Seed policy (random)}
+\begin{lstlisting}
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(complete_application_1.3)
+ELSE IF 0.25 <= CLOCK / COUNT(resource_0.61, ALL)
+    THEN POSTPONE
+ELSE IF 0.99 < SUM(resource_0.61, factor, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(call_incomplete_files_1.3)
+\end{lstlisting}
+\par\vspace{2pt}\hrule\vspace{4pt}
+\begin{tabular}{@{}p{8.6cm} p{8.6cm}@{}}
+\textbf{Discovered policy for $\pi_{SPT}$} & \textbf{Discovered policy for $\pi_{DCL}$} \\
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(handle_leads, ALL) <= MAX(shortened_completion,
+      processing_time, ALL) OR MIN(assess_fraud,
+      processing_time, ALL) > 3
+    THEN FIRE(call_after_offers_0.61)
+ELSE IF MIN(assess_fraud, processing_time, ALL) != 7 OR
+           COUNT(call_incomplete_files, ALL) /
+           COUNT(in_progress, ALL) > CLOCK
+    THEN FIRE(handle_leads_0.61)
+ELSE IF COUNT(handle_leads, ALL) > MAX(shortened_completion,
+           processing_time, ALL) OR COUNT(handle_leads, ENABLED)
+           > 3
+    THEN FIRE(call_after_offers_0.61)
+ELSE IF MAX(handle_leads, processing_time, ALL) <
+           MEAN(call_after_offers, processing_time, ALL)
+    THEN FIRE(call_after_offers_1.3)
+ELSE IF COUNT(in_progress, ALL) > MAX(shortened_completion,
+           processing_time, ALL) OR COUNT(handle_leads, ENABLED)
+           > 3
+    THEN FIRE(handle_leads_1.3)
+ELSE IF MAX(handle_leads, processing_time, ALL) <
+           MEAN(call_after_offers, processing_time, ALL)
+    THEN FIRE(shortened_completion_0.61)
+ELSE IF COUNT(handle_leads, ALL) > MAX(shortened_completion,
+           processing_time, ALL) OR COUNT(handle_leads, ENABLED)
+           > 3
+    THEN FIRE(call_incomplete_files_0.61)
+ELSE IF COUNT(handle_leads, ALL) > MAX(shortened_completion,
+           processing_time, ALL) OR COUNT(handle_leads, ENABLED)
+           > 3
+    THEN FIRE(complete_application_0.61)
+ELSE IF COUNT(handle_leads, ALL) > MAX(shortened_completion,
+           processing_time, ALL) OR COUNT(handle_leads, ENABLED)
+           > 3
+    THEN FIRE(call_incomplete_files_1.3)
+ELSE IF COUNT(call_after_offers, ENABLED) / CLOCK > 5 OR
+           COUNT(handle_leads, ENABLED) != 0.95
+    THEN FIRE(shortened_completion_1.3)
+ELSE IF MAX(resource_1.3, factor, ALL) - CLOCK =
+           SUM(complete_application, processing_time, ALL) OR
+           CLOCK >= MEAN(handle_leads, processing_time, ENABLED)
+           + CLOCK
+    THEN FIRE(validate_application_0.61)
+ELSE IF CLOCK = MAX(shortened_completion, processing_time, ALL)
+           OR COUNT(handle_leads, ALL) != COUNT(in_progress,
+           ALL)
+    THEN FIRE(complete_application_1.3)
+ELSE IF COUNT(handle_leads, ALL) > MAX(shortened_completion,
+           processing_time, ALL) OR COUNT(handle_leads, ENABLED)
+           > 3
+    THEN FIRE(validate_application_1.3)
+ELSE FIRE(assess_fraud_1.3)
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(complete_application, ALL) > SUM(resource_0.61, factor,
+      ALL) OR 0.75 >= COUNT(resource_0.61, ENABLED)
+    THEN FIRE(call_incomplete_files_1.3)
+ELSE IF 3 = COUNT(arrival, ENABLED) OR
+           COUNT(shortened_completion, ALL) <=
+           MAX(resource_0.61, factor, ALL)
+    THEN FIRE(call_after_offers_0.61)
+ELSE IF MAX(handle_leads, processing_time, ALL) !=
+           COUNT(arrival, ALL)
+    THEN FIRE(call_incomplete_files_0.61)
+ELSE IF MAX(validate_application, processing_time, ENABLED) != 6
+    THEN FIRE(validate_application_0.61)
+ELSE IF 7 < MIN(call_incomplete_files, processing_time, ALL) OR
+           SUM(resource_1.3, factor, ALL) < COUNT(in_progress,
+           ALL) * CLOCK
+    THEN FIRE(handle_leads_0.61)
+ELSE IF 7 < MIN(call_incomplete_files, processing_time, ALL) OR
+           SUM(resource_1.3, factor, ALL) < COUNT(in_progress,
+           ALL) * CLOCK
+    THEN FIRE(handle_leads_0.61)
+ELSE IF COUNT(shortened_completion, ALL) <= MEAN(resource_1.3,
+           factor, ALL)
+    THEN FIRE(call_after_offers_1.3)
+ELSE IF COUNT(validate_application, ALL) <=
+           COUNT(validate_application, ALL) AND
+           COUNT(handle_leads, ALL) * MAX(complete_application,
+           processing_time, ALL) != MAX(shortened_completion,
+           processing_time, ENABLED)
+    THEN FIRE(complete_application_0.61)
+ELSE IF CLOCK * CLOCK >= 0.9
+    THEN FIRE(validate_application_1.3)
+ELSE IF 0.3 <= MIN(resource_1.3, factor, ALL)
+    THEN FIRE(complete_application_1.3)
+ELSE IF COUNT(validate_application, ALL) <=
+           COUNT(validate_application, ALL) AND
+           COUNT(handle_leads, ALL) * MAX(complete_application,
+           processing_time, ALL) != MAX(shortened_completion,
+           processing_time, ENABLED)
+    THEN FIRE(complete_application_0.61)
+ELSE IF COUNT(arrival, ALL) >= 0.9
+    THEN FIRE(assess_fraud_0.61)
+ELSE IF 3 = COUNT(arrival, ENABLED) OR MAX(complete_application,
+           processing_time, ALL) <= MAX(resource_0.61, factor,
+           ALL)
+    THEN FIRE(call_after_offers_0.61)
+ELSE IF 0.3 <= MIN(resource_1.3, factor, ALL)
+    THEN FIRE(complete_application_1.3)
+ELSE FIRE(handle_leads_1.3)
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{lrbox}
+\fitpolicy{\textwidth}{0.92\textheight}
+\end{table*}
+
+\begin{table*}[p]
+\centering
+\caption{BPI2017 with 4 resource pools: the discovered policy of the best run (highest fitness out of 20) for the normative policies $\pi_{SPT}$ (conformance 0.973) and $\pi_{DCL}$ (conformance 0.838), and the random seed policy both searches start from.}
+\label{tab:policies_bpi2017_4c}
+\begin{lrbox}{\policybox}
+\begin{minipage}{17.8cm}
+\hrule height 0.8pt\vspace{3pt}
+\textbf{Seed policy (random)}
+\begin{lstlisting}
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(complete_application_1.17)
+ELSE IF 0.25 <= CLOCK - COUNT(resource_1.65, ALL)
+    THEN FIRE(validate_application_1.17)
+ELSE IF MAX(resource_1.65, factor, ALL) + CLOCK =
+           SUM(shortened_completion, processing_time, ALL)
+    THEN FIRE(validate_application_0.79)
+ELSE IF COUNT(handle_leads, ENABLED) <= 0.9 AND 2 <
+           MAX(assess_fraud, processing_time, ALL)
+    THEN FIRE(validate_application_1.17)
+ELSE IF 1 <= CLOCK / COUNT(assess_fraud, ALL)
+    THEN FIRE(handle_leads_0.5)
+ELSE IF COUNT(validate_application, ENABLED) <
+           COUNT(validate_application, ALL) / CLOCK OR
+           MEAN(assess_fraud, processing_time, ALL) >
+           MEAN(call_incomplete_files, processing_time, ALL)
+    THEN POSTPONE
+ELSE POSTPONE
+\end{lstlisting}
+\par\vspace{2pt}\hrule\vspace{4pt}
+\begin{tabular}{@{}p{8.6cm} p{8.6cm}@{}}
+\textbf{Discovered policy for $\pi_{SPT}$} & \textbf{Discovered policy for $\pi_{DCL}$} \\
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(complete_application, ALL) != CLOCK * CLOCK
+    THEN FIRE(call_incomplete_files_0.5)
+ELSE IF COUNT(resource_1.17, ALL) - MEAN(call_after_offers,
+           processing_time, ALL) >= SUM(resource_1.65, factor,
+           ALL) OR COUNT(call_incomplete_files, ENABLED) * CLOCK
+           != CLOCK - CLOCK
+    THEN FIRE(complete_application_0.5)
+ELSE IF SUM(resource_0.5, factor, ENABLED) < 10
+    THEN FIRE(call_after_offers_0.5)
+ELSE IF MIN(shortened_completion, processing_time, ALL) !=
+           MIN(resource_0.79, factor, ENABLED) OR
+           MAX(handle_leads, processing_time, ENABLED) != 8
+    THEN FIRE(call_after_offers_0.79)
+ELSE IF 6 = CLOCK * CLOCK OR COUNT(validate_application, ALL) >
+           COUNT(handle_leads, ENABLED)
+    THEN FIRE(shortened_completion_0.5)
+ELSE IF 2 < 0.99 OR 4 < 9
+    THEN FIRE(call_incomplete_files_0.79)
+ELSE IF COUNT(shortened_completion, ALL) != CLOCK *
+           MIN(assess_fraud, processing_time, ENABLED)
+    THEN FIRE(handle_leads_1.65)
+ELSE IF COUNT(resource_1.65, ALL) = MIN(call_after_offers,
+           processing_time, ALL)
+    THEN FIRE(shortened_completion_1.17)
+ELSE IF 2 < 0.99 OR 4 < 9
+    THEN FIRE(call_after_offers_1.17)
+ELSE IF COUNT(complete_application, ALL) >= 0 OR
+           COUNT(in_progress, ALL) / COUNT(shortened_completion,
+           ALL) != CLOCK
+    THEN FIRE(complete_application_0.79)
+ELSE IF COUNT(resource_1.17, ALL) - COUNT(resource_0.79,
+           ENABLED) < MIN(shortened_completion, processing_time,
+           ALL)
+    THEN FIRE(call_incomplete_files_1.17)
+ELSE IF COUNT(call_after_offers, ALL) <= COUNT(handle_leads,
+           ENABLED) OR CLOCK + SUM(validate_application,
+           processing_time, ALL) >= MEAN(resource_1.17, factor,
+           ALL) * CLOCK
+    THEN FIRE(call_after_offers_0.79)
+ELSE IF COUNT(resource_1.17, ALL) - MEAN(call_after_offers,
+           processing_time, ALL) >= SUM(resource_1.65, factor,
+           ALL) OR COUNT(call_incomplete_files, ENABLED) * CLOCK
+           != CLOCK - CLOCK
+    THEN FIRE(complete_application_0.5)
+ELSE IF MIN(resource_0.79, factor, ALL) != 8
+    THEN FIRE(complete_application_1.17)
+ELSE IF COUNT(handle_leads, ALL) != 0.3
+    THEN FIRE(validate_application_0.5)
+ELSE IF MIN(shortened_completion, processing_time, ALL) !=
+           MIN(resource_0.79, factor, ENABLED) OR
+           MAX(handle_leads, processing_time, ENABLED) != 8
+    THEN FIRE(call_incomplete_files_1.65)
+ELSE IF CLOCK - COUNT(validate_application, ALL) !=
+           SUM(handle_leads, processing_time, ALL) OR 0.3 >
+           SUM(resource_0.5, factor, ALL)
+    THEN FIRE(assess_fraud_1.17)
+ELSE IF 2 < 0.99 OR 4 < 9
+    THEN FIRE(validate_application_0.79)
+ELSE IF COUNT(call_after_offers, ALL) <= COUNT(handle_leads,
+           ENABLED) OR CLOCK + SUM(validate_application,
+           processing_time, ALL) >= MEAN(resource_1.17, factor,
+           ALL) * CLOCK
+    THEN FIRE(call_after_offers_0.79)
+ELSE IF COUNT(call_after_offers, ALL) <= COUNT(handle_leads,
+           ENABLED) OR CLOCK + SUM(validate_application,
+           processing_time, ALL) >= MEAN(resource_1.17, factor,
+           ALL) * CLOCK
+    THEN FIRE(call_after_offers_0.79)
+ELSE IF COUNT(call_after_offers, ALL) <= COUNT(handle_leads,
+           ENABLED) OR CLOCK + SUM(validate_application,
+           processing_time, ALL) >= MEAN(resource_1.17, factor,
+           ALL) * CLOCK
+    THEN FIRE(call_after_offers_0.79)
+ELSE IF 0.25 <= CLOCK - COUNT(resource_1.65, ALL)
+    THEN FIRE(validate_application_1.17)
+ELSE IF MAX(resource_0.79, factor, ALL) <= COUNT(arrival,
+           ENABLED)
+    THEN FIRE(call_after_offers_1.65)
+ELSE IF 0.25 <= CLOCK - COUNT(resource_1.65, ALL)
+    THEN FIRE(validate_application_1.17)
+ELSE IF MIN(assess_fraud, processing_time, ENABLED) -
+           COUNT(resource_0.79, ALL) >=
+           COUNT(validate_application, ALL)
+    THEN FIRE(complete_application_1.65)
+ELSE FIRE(validate_application_1.65)
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF 3 != COUNT(arrival, ALL) AND MIN(handle_leads,
+      processing_time, ALL) > COUNT(resource_0.79, ENABLED)
+    THEN FIRE(call_after_offers_0.5)
+ELSE IF 0 != COUNT(call_incomplete_files, ALL)
+    THEN FIRE(call_incomplete_files_0.5)
+ELSE IF MEAN(call_incomplete_files, processing_time, ENABLED) >
+           9
+    THEN FIRE(shortened_completion_0.79)
+ELSE IF 0.15 <= CLOCK - COUNT(resource_1.65, ALL)
+    THEN FIRE(call_after_offers_0.79)
+ELSE IF 7 != COUNT(call_incomplete_files, ENABLED) -
+           MEAN(validate_application, processing_time, ALL) OR
+           COUNT(shortened_completion, ENABLED) - CLOCK > 3
+    THEN FIRE(complete_application_0.5)
+ELSE IF MIN(assess_fraud, processing_time, ALL) > CLOCK -
+           COUNT(complete_application, ALL)
+    THEN FIRE(complete_application_0.79)
+ELSE IF SUM(call_after_offers, processing_time, ALL) - CLOCK !=
+           COUNT(complete_application, ALL)
+    THEN FIRE(validate_application_0.5)
+ELSE IF 7 != COUNT(call_incomplete_files, ENABLED) -
+           MEAN(validate_application, processing_time, ALL)
+    THEN FIRE(call_after_offers_0.79)
+ELSE IF 5 > MEAN(shortened_completion, processing_time, ALL)
+    THEN FIRE(complete_application_1.17)
+ELSE IF 7 != COUNT(call_incomplete_files, ENABLED) -
+           MEAN(validate_application, processing_time, ALL) OR
+           COUNT(shortened_completion, ENABLED) - CLOCK > 3
+    THEN FIRE(validate_application_0.79)
+ELSE IF SUM(resource_1.17, factor, ALL) >=
+           MEAN(call_after_offers, processing_time, ENABLED) AND
+           MEAN(complete_application, processing_time, ALL) <= 8
+    THEN FIRE(call_incomplete_files_0.79)
+ELSE IF COUNT(handle_leads, ALL) + CLOCK >= COUNT(handle_leads,
+           ENABLED)
+    THEN FIRE(complete_application_1.65)
+ELSE IF COUNT(handle_leads, ALL) + CLOCK >= COUNT(handle_leads,
+           ENABLED)
+    THEN FIRE(complete_application_1.65)
+ELSE IF 7 != COUNT(call_incomplete_files, ENABLED) -
+           MEAN(validate_application, processing_time, ALL) OR
+           COUNT(shortened_completion, ENABLED) - CLOCK > 3
+    THEN FIRE(call_after_offers_1.17)
+ELSE IF 7 != COUNT(call_incomplete_files, ENABLED) -
+           MEAN(validate_application, processing_time, ALL) OR
+           COUNT(shortened_completion, ENABLED) - CLOCK > 3
+    THEN FIRE(call_after_offers_1.17)
+ELSE IF COUNT(in_progress, ALL) - MAX(handle_leads,
+           processing_time, ALL) != COUNT(validate_application,
+           ALL)
+    THEN FIRE(handle_leads_0.79)
+ELSE IF COUNT(complete_application, ALL) <= COUNT(arrival, ALL)
+           AND CLOCK * MIN(resource_1.17, factor, ALL) >=
+           SUM(handle_leads, processing_time, ENABLED)
+    THEN FIRE(assess_fraud_0.5)
+ELSE IF 9 != 0.95 AND COUNT(call_after_offers, ALL) / CLOCK >=
+           SUM(call_after_offers, processing_time, ENABLED)
+    THEN FIRE(call_incomplete_files_1.17)
+ELSE IF COUNT(call_after_offers, ALL) >= CLOCK - CLOCK
+    THEN FIRE(call_incomplete_files_1.65)
+ELSE IF 7 != COUNT(call_incomplete_files, ENABLED) -
+           MEAN(validate_application, processing_time, ALL) OR
+           COUNT(shortened_completion, ENABLED) - CLOCK > 3
+    THEN FIRE(validate_application_0.79)
+ELSE IF 0 != COUNT(call_incomplete_files, ALL)
+    THEN POSTPONE
+ELSE IF SUM(resource_0.79, factor, ALL) >=
+           MEAN(call_after_offers, processing_time, ENABLED) AND
+           MEAN(complete_application, processing_time, ALL) <= 8
+    THEN FIRE(validate_application_1.17)
+ELSE IF 7 != COUNT(call_incomplete_files, ENABLED) -
+           MEAN(validate_application, processing_time, ALL) OR
+           COUNT(shortened_completion, ENABLED) - CLOCK > 3
+    THEN FIRE(call_after_offers_1.65)
+ELSE IF 2 != 0.95 AND COUNT(complete_application, ALL) != 9
+    THEN FIRE(validate_application_1.65)
+ELSE FIRE(handle_leads_1.65)
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{lrbox}
+\fitpolicy{\textwidth}{0.92\textheight}
+\end{table*}

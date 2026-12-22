@@ -62,6 +62,7 @@ def state_json(state):
     """One RecordedState as a plain dict: clock plus every place's marking."""
     return {
         "clock": state.clock,
+        "can_fire": sorted(state.can_fire),
         "places": {
             place._id: [{"time": token.time, "value": jsonable(token.value)}
                         for token in place.marking]
@@ -111,16 +112,17 @@ class LoadedPlace:
 class LoadedState:
     """A published decision point, back in the shape a policy tree evaluates.
 
-    `policy_grammar` reads a state through `.clock` and `.places`, with each
-    place exposing `._id` and a `.marking` of tokens carrying `.time` and
-    `.value` -- and nothing else.  Reproducing that much is enough to replay
+    `policy_grammar` reads a state through `.clock`, `.can_fire` (the actions that
+    can fire) and `.places`, with each place exposing `._id` and a `.marking` of
+    tokens carrying `.time` and `.value` -- and nothing else.  Reproducing that much is enough to replay
     any policy on the published data without the simulator.
     """
 
-    __slots__ = ("clock", "places")
+    __slots__ = ("clock", "can_fire", "places")
 
     def __init__(self, record):
         self.clock = record["clock"]
+        self.can_fire = frozenset(record["can_fire"])
         self.places = [LoadedPlace(pid, tokens)
                        for pid, tokens in record["places"].items()]
 

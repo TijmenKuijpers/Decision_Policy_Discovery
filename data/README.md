@@ -17,8 +17,8 @@ the decision counts here are the `dec(pi)` the paper reports.
 | File prefix  | Category | Process                                  | Normative policy | Decision points |
 |--------------|----------|------------------------------------------|------------------|-----------------|
 | `batching`   | Cat I    | Transportation, simultaneous execution   | `pi_batch`       | 491             |
-| `choice_sl`  | Cat II-a | Assembly, time-based SLA                 | `pi_sla`         | 484             |
-| `ratelimit`  | Cat II-b | Dual manufacturing, number of executions | `pi_rate`        | 486             |
+| `choice_sl`  | Cat II-a | Assembly, time-based SLA                 | `pi_sla`         | 504             |
+| `ratelimit`  | Cat II-b | Dual manufacturing, number of executions | `pi_rate`        | 487             |
 | `priority`   | Cat II-c | Manufacturing, priority on data          | `pi_prio`        | 489             |
 
 Regenerate with `python export_datasets.py` from the repository root. The
@@ -31,7 +31,7 @@ One JSON object per decision point, holding the state `(M, tau)` — for every
 place, every token with its availability time and its attribute values:
 
 ```json
-{"decision": 0, "rollout": 0, "clock": 3.45,
+{"decision": 0, "rollout": 0, "clock": 3.45, "can_fire": ["process"],
  "places": {"waiting_1": [{"time": 5.29, "value": {"priority": 8}}],
             "waiting_2": [{"time": 3.45, "value": {"priority": 3}}],
             "machine":   [{"time": 0, "value": {"machine_id": 1}}]},
@@ -43,6 +43,7 @@ place, every token with its availability time and its attribute values:
 | `decision` | index of the decision point, 0-based over the whole dataset  |
 | `rollout`  | which simulation replication it came from                    |
 | `clock`    | simulation time `tau` of the state                           |
+| `can_fire` | the transitions that can fire; `FIRE t` applies only if `t` is one of them |
 | `places`   | the marking `M`: place -> tokens, each with `time` and `value` |
 | `action`   | the transition `pi_norm` fires, or `postpone`                |
 

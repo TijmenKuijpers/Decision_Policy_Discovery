@@ -1,0 +1,123 @@
+\documentclass{article}
+\usepackage[paperwidth=297mm,paperheight=450mm,margin=12mm]{geometry}
+\usepackage{xcolor,listings,booktabs,array}
+\pagestyle{empty}
+\definecolor{kw}{HTML}{5B2C83}\definecolor{op}{HTML}{1F4E9E}
+\definecolor{feat}{HTML}{1B7F6B}\definecolor{act}{HTML}{A03A2A}
+\lstdefinelanguage{policy}{
+  morekeywords={IF,THEN,ELSE}, morekeywords=[2]{AND,OR,NOT},
+  morekeywords=[3]{COUNT,SUM,MIN,MAX,MEAN,CLOCK}, morekeywords=[4]{FIRE,POSTPONE},
+  alsoletter={_}, sensitive=true}
+\lstset{language=policy, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  keywordstyle=\color{kw}\bfseries, keywordstyle=[2]\color{op}\bfseries,
+  keywordstyle=[3]\color{feat}\bfseries, keywordstyle=[4]\color{act}\bfseries,
+  aboveskip=2pt, belowskip=2pt}
+\begin{document}
+\begin{tabular}{@{}llp{0.40\linewidth}p{0.40\linewidth}@{}}
+\toprule
+\textbf{Policy} & \textbf{Pre-know.} & \textbf{Seed policy} & \textbf{Discovered policy} \\
+\midrule
+$\pi_{\mathit{SPT}}$ & No &
+\begin{lstlisting}
+IF COUNT(in_progress, ENABLED) != COUNT(in_progress, ENABLED)
+    THEN FIRE(final_validation_0.4)
+ELSE FIRE(review_course_2.63)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF SUM(cancel_request, processing_time, ALL) != 0 AND
+      COUNT(submit_request, ALL) = COUNT(validate_request, ALL)
+    THEN FIRE(cancel_request_0.4)
+ELSE IF 0.4 < COUNT(validate_prerecognition, ALL) /
+           SUM(resource_0.4, factor, ALL)
+    THEN FIRE(submit_request_0.69)
+ELSE IF COUNT(submit_request, ALL) <= SUM(evaluate_course,
+           processing_time, ENABLED)
+    THEN FIRE(validate_request_0.4)
+ELSE FIRE(submit_request_0.4)
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}
+IF COUNT(submit_request, ALL) > 0
+    THEN FIRE(submit_request_0.4)
+ELSE FIRE(validate_request_0.4)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF COUNT(resource_0.4, ENABLED) <= 0.2
+    THEN FIRE(submit_request_0.69)
+ELSE IF COUNT(submit_request, ENABLED) > 0
+    THEN FIRE(submit_request_0.4)
+ELSE IF MEAN(approve_closure, processing_time, ALL) !=
+           SUM(recognise_courses, processing_time, ALL) AND
+           COUNT(cancel_request, ALL) <= 0.4
+    THEN FIRE(recognise_courses_0.4)
+ELSE IF COUNT(validate_request, ALL) * CLOCK =
+           COUNT(validate_prerecognition, ALL)
+    THEN FIRE(cancel_request_0.4)
+ELSE FIRE(validate_request_0.4)
+\end{lstlisting}
+\\
+\midrule
+$\pi_{\mathit{DCL}}$ & No &
+\begin{lstlisting}
+IF COUNT(in_progress, ENABLED) != COUNT(in_progress, ENABLED)
+    THEN FIRE(final_validation_0.4)
+ELSE FIRE(review_course_2.63)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF COUNT(recognise_courses, ALL) > COUNT(validate_request, ALL)
+      / MAX(final_validation, processing_time, ALL)
+    THEN FIRE(recognise_courses_0.4)
+ELSE IF COUNT(resource_0.4, ALL) < SUM(resource_0.69, factor,
+           ALL)
+    THEN FIRE(submit_request_0.69)
+ELSE IF MIN(resource_0.4, factor, ALL) > MIN(final_validation,
+           processing_time, ENABLED)
+    THEN FIRE(final_validation_0.4)
+ELSE IF COUNT(resource_0.4, ALL) <= SUM(resource_0.69, factor,
+           ALL)
+    THEN FIRE(submit_request_1.25)
+ELSE IF 0.4 > COUNT(validate_prerecognition, ALL) AND 2 >
+           MIN(cancel_request, processing_time, ALL)
+    THEN FIRE(cancel_request_0.4)
+ELSE IF 0.9 < CLOCK AND CLOCK * COUNT(review_course, ALL) >=
+           0.99
+    THEN FIRE(review_course_0.4)
+ELSE IF COUNT(validate_request, ALL) !=
+           COUNT(validate_prerecognition, ALL) +
+           MEAN(recognise_courses, processing_time, ALL)
+    THEN FIRE(validate_request_0.4)
+ELSE FIRE(submit_request_0.4)
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}
+IF COUNT(submit_request, ALL) > 0
+    THEN FIRE(submit_request_0.4)
+ELSE FIRE(validate_request_0.4)
+\end{lstlisting}
+&
+\begin{lstlisting}
+IF MIN(evaluate_course, processing_time, ALL) <= 9
+    THEN FIRE(evaluate_course_0.4)
+ELSE IF SUM(resource_0.4, factor, ENABLED) = 0
+    THEN FIRE(validate_request_0.69)
+ELSE IF 1 <= COUNT(cancel_request, ALL)
+    THEN FIRE(cancel_request_0.4)
+ELSE IF COUNT(recognise_courses, ALL) > SUM(resource_2.63,
+           factor, ALL) - MEAN(recognise_courses,
+           processing_time, ALL)
+    THEN FIRE(recognise_courses_0.4)
+ELSE IF 9 > COUNT(submit_request, ENABLED) /
+           MAX(validate_request, processing_time, ENABLED) AND
+           COUNT(submit_request, ALL) > 0
+    THEN FIRE(submit_request_0.4)
+ELSE FIRE(validate_request_0.4)
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{document}

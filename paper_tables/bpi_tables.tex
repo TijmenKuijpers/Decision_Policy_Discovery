@@ -1,0 +1,177 @@
+% Characteristics
+\begin{table}[pos=H]
+\centering\small
+\caption{Characteristics of the semi-synthetic process models. \emph{Active} is the number of
+resources in the model, divided over the pools. $|T_A|$ is the number of action transitions, one per
+combination of a task and a pool that performs it. $R^2_{\mathrm{share}}$ is the share of the variation
+explained by individual resource factors, beyond the task alone, that the pools capture. $\lambda$ is the
+arrival rate in cases per hour, set such that resources are busy 90\% of the time.}
+\label{tab: semi-synthetic model characteristics}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Resources} & & & \\
+\cmidrule(lr){3-4}
+Dataset & Act. & Pools & Active & $|T_A|$ & $R^2_{\mathrm{share}}$ & $\lambda$ \\
+\midrule
+BPI2012 & 6 & 2 & 5 & 11 & 0.84 & 14.1 \\
+        &   & 4 & 5 & 21 & 0.97 & 14.2 \\
+\addlinespace
+BPI2017 & 7 & 2 & 5 & 14 & 0.62 & 8.6 \\
+        &   & 4 & 5 & 28 & 0.87 & 8.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Parameters, compact (main text)
+\begin{table}[pos=H]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Processing time parameters per task and resource pool, estimated from the event logs. The
+expected processing time is the base time of the task multiplied by the factor of the pool. The
+resources in a pool are shared by all tasks. Each pool performs every task, except that in BPI2012
+only the \emph{Fast} pool performs \texttt{assess\_fraud}.}
+\label{tab: processing time parameters}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{BPI2012} & \multicolumn{2}{c}{BPI2017} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & 2 pools & 4 pools & 2 pools & 4 pools \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Base time per task (min)}} \\
+\texttt{handle\_leads}           & 4.91 & 4.97 & 2.49 & 2.47 \\
+\texttt{complete\_application}   & 8.18 & 8.21 & 5.32 & 5.37 \\
+\texttt{shortened\_completion}   & -- & -- & 5.42 & 6.16 \\
+\texttt{call\_after\_offers}     & 4.10 & 4.25 & 2.48 & 2.52 \\
+\texttt{validate\_application}   & 23.87 & 22.36 & 7.05 & 7.01 \\
+\texttt{call\_incomplete\_files} & 7.29 & 7.14 & 2.88 & 2.85 \\
+\texttt{assess\_fraud}           & 0.87 & 0.85 & 7.79 & 6.63 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Factor per pool (number of resources)}} \\
+Fastest & -- & 0.69 (1) & -- & 0.50 (1) \\
+Fast    & 0.86 (4) & 0.88 (2) & 0.61 (2) & 0.79 (1) \\
+Slow    & 1.85 (1) & 1.10 (1) & 1.30 (3) & 1.17 (2) \\
+Slowest & -- & 2.02 (1) & -- & 1.65 (1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Parameters, double column (alternative to the compact one; same label)
+\begin{table*}[pos=t]
+\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\newcommand{\head}[1]{\scriptsize\ttfamily\begin{tabular}[b]{@{}r@{}}#1\end{tabular}}
+\caption{Processing time parameters per task and resource pool, estimated from the event logs. Expected processing time is
+base time times factor. The resources in a pool are shared by all tasks; in BPI2012, only \emph{Fast} performs \texttt{assess\_fraud}.}
+\label{tab: processing time parameters}
+\begin{tabular}{@{}lr@{\hspace{8pt}}rrrrrrr@{\hspace{9pt}}rrrr@{}}
+\toprule
+ & & \multicolumn{7}{c@{\hspace{9pt}}}{Base time per task (min)} & \multicolumn{4}{c@{}}{Factor per pool (\#Res.)} \\
+\cmidrule(r{9pt}){3-9}\cmidrule{10-13}
+Dataset & Pools & \head{handle\_\\leads} & \head{complete\_\\application} & \head{shortened\_\\completion} & \head{call\_after\_\\offers} & \head{validate\_\\application} & \head{call\_\\incomplete\_files} & \head{assess\_\\fraud} & Fastest & Fast & Slow & Slowest \\
+\midrule
+BPI2012 & 2 & 4.91 & 8.18 & -- & 4.10 & 23.87 & 7.29 & 0.87 & -- & 0.86 (4) & 1.85 (1) & -- \\
+        & 4 & 4.97 & 8.21 & -- & 4.25 & 22.36 & 7.14 & 0.85 & 0.69 (1) & 0.88 (2) & 1.10 (1) & 2.02 (1) \\
+BPI2017 & 2 & 2.49 & 5.32 & 5.42 & 2.48 & 7.05 & 2.88 & 7.79 & -- & 0.61 (2) & 1.30 (3) & -- \\
+        & 4 & 2.47 & 5.37 & 6.16 & 2.52 & 7.01 & 2.85 & 6.63 & 0.50 (1) & 0.79 (1) & 1.17 (2) & 1.65 (1) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% Parameters, one row per action (appendix; needs multirow, graphicx)
+\begin{table}[pos=H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Processing time parameters per task and resource pool for BPI2012, estimated from the event log. The expected processing time is the base time (in minutes) multiplied by the pool factor. The resources in a pool are shared by all tasks of that pool.}
+\label{tab: processing time parameters BPI2012}
+\begin{tabular}{@{}cllrrr@{}}
+\toprule
+ & Task & Pool & Base time & Factor & \#Res. \\
+\midrule
+\multirow{11}{*}{\rotatebox[origin=c]{90}{2 pools}} & \texttt{handle\_leads} & Fast & 4.91 & 0.86 & 4 \\
+ &  & Slow & 4.91 & 1.85 & 1 \\
+ & \texttt{complete\_application} & Fast & 8.18 & 0.86 & 4 \\
+ &  & Slow & 8.18 & 1.85 & 1 \\
+ & \texttt{call\_after\_offers} & Fast & 4.10 & 0.86 & 4 \\
+ &  & Slow & 4.10 & 1.85 & 1 \\
+ & \texttt{validate\_application} & Fast & 23.87 & 0.86 & 4 \\
+ &  & Slow & 23.87 & 1.85 & 1 \\
+ & \texttt{call\_incomplete\_files} & Fast & 7.29 & 0.86 & 4 \\
+ &  & Slow & 7.29 & 1.85 & 1 \\
+ & \texttt{assess\_fraud} & Fast & 0.87 & 0.86 & 4 \\
+\midrule
+\multirow{21}{*}{\rotatebox[origin=c]{90}{4 pools}} & \texttt{handle\_leads} & Fastest & 4.97 & 0.69 & 1 \\
+ &  & Fast & 4.97 & 0.88 & 2 \\
+ &  & Slow & 4.97 & 1.10 & 1 \\
+ &  & Slowest & 4.97 & 2.02 & 1 \\
+ & \texttt{complete\_application} & Fastest & 8.21 & 0.69 & 1 \\
+ &  & Fast & 8.21 & 0.88 & 2 \\
+ &  & Slow & 8.21 & 1.10 & 1 \\
+ &  & Slowest & 8.21 & 2.02 & 1 \\
+ & \texttt{call\_after\_offers} & Fastest & 4.25 & 0.69 & 1 \\
+ &  & Fast & 4.25 & 0.88 & 2 \\
+ &  & Slow & 4.25 & 1.10 & 1 \\
+ &  & Slowest & 4.25 & 2.02 & 1 \\
+ & \texttt{validate\_application} & Fastest & 22.36 & 0.69 & 1 \\
+ &  & Fast & 22.36 & 0.88 & 2 \\
+ &  & Slow & 22.36 & 1.10 & 1 \\
+ &  & Slowest & 22.36 & 2.02 & 1 \\
+ & \texttt{call\_incomplete\_files} & Fastest & 7.14 & 0.69 & 1 \\
+ &  & Fast & 7.14 & 0.88 & 2 \\
+ &  & Slow & 7.14 & 1.10 & 1 \\
+ &  & Slowest & 7.14 & 2.02 & 1 \\
+ & \texttt{assess\_fraud} & Fast & 0.85 & 0.88 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[pos=H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Processing time parameters per task and resource pool for BPI2017, estimated from the event log. The expected processing time is the base time (in minutes) multiplied by the pool factor. The resources in a pool are shared by all tasks of that pool.}
+\label{tab: processing time parameters BPI2017}
+\begin{tabular}{@{}cllrrr@{}}
+\toprule
+ & Task & Pool & Base time & Factor & \#Res. \\
+\midrule
+\multirow{14}{*}{\rotatebox[origin=c]{90}{2 pools}} & \texttt{handle\_leads} & Fast & 2.49 & 0.61 & 2 \\
+ &  & Slow & 2.49 & 1.30 & 3 \\
+ & \texttt{complete\_application} & Fast & 5.32 & 0.61 & 2 \\
+ &  & Slow & 5.32 & 1.30 & 3 \\
+ & \texttt{shortened\_completion} & Fast & 5.42 & 0.61 & 2 \\
+ &  & Slow & 5.42 & 1.30 & 3 \\
+ & \texttt{call\_after\_offers} & Fast & 2.48 & 0.61 & 2 \\
+ &  & Slow & 2.48 & 1.30 & 3 \\
+ & \texttt{validate\_application} & Fast & 7.05 & 0.61 & 2 \\
+ &  & Slow & 7.05 & 1.30 & 3 \\
+ & \texttt{call\_incomplete\_files} & Fast & 2.88 & 0.61 & 2 \\
+ &  & Slow & 2.88 & 1.30 & 3 \\
+ & \texttt{assess\_fraud} & Fast & 7.79 & 0.61 & 2 \\
+ &  & Slow & 7.79 & 1.30 & 3 \\
+\midrule
+\multirow{28}{*}{\rotatebox[origin=c]{90}{4 pools}} & \texttt{handle\_leads} & Fastest & 2.47 & 0.50 & 1 \\
+ &  & Fast & 2.47 & 0.79 & 1 \\
+ &  & Slow & 2.47 & 1.17 & 2 \\
+ &  & Slowest & 2.47 & 1.65 & 1 \\
+ & \texttt{complete\_application} & Fastest & 5.37 & 0.50 & 1 \\
+ &  & Fast & 5.37 & 0.79 & 1 \\
+ &  & Slow & 5.37 & 1.17 & 2 \\
+ &  & Slowest & 5.37 & 1.65 & 1 \\
+ & \texttt{shortened\_completion} & Fastest & 6.16 & 0.50 & 1 \\
+ &  & Fast & 6.16 & 0.79 & 1 \\
+ &  & Slow & 6.16 & 1.17 & 2 \\
+ &  & Slowest & 6.16 & 1.65 & 1 \\
+ & \texttt{call\_after\_offers} & Fastest & 2.52 & 0.50 & 1 \\
+ &  & Fast & 2.52 & 0.79 & 1 \\
+ &  & Slow & 2.52 & 1.17 & 2 \\
+ &  & Slowest & 2.52 & 1.65 & 1 \\
+ & \texttt{validate\_application} & Fastest & 7.01 & 0.50 & 1 \\
+ &  & Fast & 7.01 & 0.79 & 1 \\
+ &  & Slow & 7.01 & 1.17 & 2 \\
+ &  & Slowest & 7.01 & 1.65 & 1 \\
+ & \texttt{call\_incomplete\_files} & Fastest & 2.85 & 0.50 & 1 \\
+ &  & Fast & 2.85 & 0.79 & 1 \\
+ &  & Slow & 2.85 & 1.17 & 2 \\
+ &  & Slowest & 2.85 & 1.65 & 1 \\
+ & \texttt{assess\_fraud} & Fastest & 6.63 & 0.50 & 1 \\
+ &  & Fast & 6.63 & 0.79 & 1 \\
+ &  & Slow & 6.63 & 1.17 & 2 \\
+ &  & Slowest & 6.63 & 1.65 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}

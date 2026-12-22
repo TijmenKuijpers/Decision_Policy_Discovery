@@ -1,0 +1,28 @@
+\begin{table*}[t]
+  \centering
+  \captionsetup{font={sf,small}, labelfont={bf,color=scolor}, labelsep=colon}
+  \caption{DPDGen results for the processes with a known normative policy (Category I to II-c, normative policy in parentheses), with and without pre-knowledge. \emph{Best run} is the run with the highest fitness out of 20; \emph{Separate log} is its conformance on a log that is not used during discovery. \emph{All runs} gives the mean and standard deviation of the conformance over the 20 runs. \emph{Time} is the mean compute time per run.}
+  \label{tab:quantitative_isc}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.05}
+  \begin{tabular}{@{}l c r r r r c r@{}}
+  \toprule
+   &  & \multicolumn{4}{c}{\textbf{Best run}} & \textbf{All runs} & \\
+  \cmidrule(lr){3-6}\cmidrule(lr){7-7}
+  \textbf{Process} & \textbf{Pre-knowledge} & \textbf{Fitness} & \textbf{Conformance} & \textbf{Penalty} & \textbf{Separate log} & \textbf{Conformance} & \textbf{Time (s)} \\
+  \midrule
+  \multirow{2}{*}{Category I ($\pi_{batch}$)} & No & \textbf{0.992} & 1.000 & 0.008 & 1.000 & 0.994 $\pm$ 0.028 & 42 \\
+   & Yes & \textbf{0.992} & 1.000 & 0.008 & 1.000 & 0.975 $\pm$ 0.051 & 41 \\
+  \addlinespace
+  \multirow{2}{*}{Category II-a ($\pi_{sla}$)} & No & \textbf{0.992} & 1.000 & 0.008 & 1.000 & 0.998 $\pm$ 0.004 & 43 \\
+   & Yes & \textbf{0.992} & 1.000 & 0.008 & 1.000 & 1.000 $\pm$ 0.000 & 29 \\
+  \addlinespace
+  \multirow{2}{*}{Category II-b ($\pi_{rate}$)} & No & \textbf{0.763} & 0.786 & 0.023 & 0.758 & 0.507 $\pm$ 0.088 & 56 \\
+   & Yes & \textbf{0.807} & 0.828 & 0.021 & 0.821 & 0.796 $\pm$ 0.020 & 51 \\
+  \addlinespace
+  \multirow{2}{*}{Category II-c ($\pi_{prio}$)} & No & \textbf{0.993} & 1.000 & 0.007 & 1.000 & 0.952 $\pm$ 0.068 & 84 \\
+   & Yes & \textbf{0.993} & 1.000 & 0.007 & 1.000 & 0.956 $\pm$ 0.069 & 71 \\
+  \bottomrule
+  \end{tabular}
+\end{table*}

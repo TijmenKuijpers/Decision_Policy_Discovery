@@ -23,18 +23,18 @@
     "process": "Assembly, time-based SLA",
     "normative_policy": "pi_sla",
     "normative_policy_listing": "IF COUNT(phone_delivered, ALL) > 0 AND SUM(phone_delivered, on_time, ALL) /\n      COUNT(phone_delivered, ALL) < 0.95\n    THEN FIRE(phone_production)\nELSE IF COUNT(game_delivered, ALL) > 0 AND SUM(game_delivered, on_time, ALL) /\n           COUNT(game_delivered, ALL) < 0.95\n    THEN FIRE(game_production)\nELSE IF COUNT(game_demand, ALL) > 0\n    THEN FIRE(game_production)\nELSE FIRE(phone_production)",
-    "n_rollouts": 7,
-    "rollouts_with_decisions": 7,
+    "n_rollouts": 18,
+    "rollouts_with_decisions": 18,
     "horizon": 60,
     "trace_seed_base": 4000,
-    "decision_points": 484,
+    "decision_points": 504,
     "action_transitions": [
       "game_production",
       "phone_production"
     ],
     "action_distribution": {
-      "game_production": 214,
-      "phone_production": 270
+      "game_production": 297,
+      "phone_production": 207
     },
     "file": "choice_sl_state_action.jsonl"
   },
@@ -47,15 +47,15 @@
     "rollouts_with_decisions": 8,
     "horizon": 60,
     "trace_seed_base": 2000,
-    "decision_points": 486,
+    "decision_points": 487,
     "action_transitions": [
       "process_a",
       "process_b"
     ],
     "action_distribution": {
-      "process_a": 200,
-      "process_b": 134,
-      "postpone": 152
+      "process_b": 120,
+      "process_a": 192,
+      "postpone": 175
     },
     "file": "ratelimit_state_action.jsonl"
   },

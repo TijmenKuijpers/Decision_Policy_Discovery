@@ -1,15 +1,16 @@
 """
-bpi2012_train.py
-----------------
-Train a DRL policy with PPO on the semi-synthetic BPI2012 process and compare the
-DRL policies, this one and that of bpi2012_dcl.py, with the reference heuristics.
+assignment_train.py
+-------------------
+Train a DRL policy with PPO on a semi-synthetic task-assignment process and
+compare the DRL policies, this one and that of assignment_dcl.py, with the
+reference heuristics.  The PPO settings were tuned on BPI2012.
 Needs gympn >= 0.2.0.
 
-    python bpi2012_train.py train   [--seeds 0 1 2 3 4] [--epochs 30]
-    python bpi2012_train.py compare
+    python assignment_train.py bpi2012 train   [--seeds 0 1 2 3 4] [--epochs 30]
+    python assignment_train.py bpi2012 compare
 
 `train` runs PPO once per seed and scores checkpoints on VALIDATION_DAYS; the
-best one is stored in data/bpi2012_ppo_policy.pth.  `compare` uses TEST_DAYS, which play no role in training or selection.
+best one is stored in data/<dataset>_ppo_policy.pth.  `compare` uses TEST_DAYS, which play no role in training or selection.
 
 Settings
 --------
@@ -45,14 +46,25 @@ import numpy as np
 import torch
 from gympn.solvers import GymSolver
 
-import bpi2012_model as model
+import assignment_model as model
 import symbolic_regression as sr
 
 ROOT        = Path(__file__).resolve().parent
-POLICY_FILES = {a: ROOT / "data" / f"bpi2012_{a}_policy.pth" for a in ("ppo", "dcl")}
-RUN_DIR     = ROOT / "bpi2012_training"       # checkpoints and logs, not tracked
 
-DAY = 8.0                                     # office hours per episode, starting empty
+
+def policy_file(dataset: str, algorithm: str) -> Path:
+    return ROOT / "data" / f"{dataset}_{algorithm}_policy.pth"
+
+
+def run_dir(dataset: str) -> Path:
+    """Checkpoints and logs, not tracked."""
+    return ROOT / f"{dataset}_training"
+
+
+# Office hours per episode, starting empty: a working day, or a working week in
+# CONS and a working month (20 days) in MICRO, where a case takes longer.  The docstrings below say day.
+DAY = {"bpi2012": 8.0, "bpi2012_4c": 8.0, "bpi2017": 8.0, "bpi2017_2c": 8.0, "bpi2017_4c": 8.0,
+       "micro": 160.0, "cons": 40.0}
 
 HYPER = dict(
     algorithm="ppo-clip", episodes=8, batch_size=128,
@@ -85,13 +97,14 @@ class DRLSolver(GymSolver):
         if self.recording is not None:
             chosen = obs["actions_dict"][int(torch.argmax(scores.reshape(-1)))]
             states, actions = self.recording
-            states.append(sr.RecordedState(self.net.get_heuristic_observation()))
+            states.append(sr.RecordedState(self.net.get_heuristic_observation(),
+                                           {b[2]._id for b in obs["actions_dict"]}))
             actions.append(chosen[2]._id)
         return scores
 
 
-def make_training_problem(day=None, clock_node=False):
-    pn = model.make_bpi2012()
+def make_training_problem(dataset, day=None, clock_node=False):
+    pn = model.make_problem(dataset)
     pn.flat_obs = True
     pn.merge_options = True           # one option per transition, oldest work item first
     pn.clock_node = clock_node
@@ -99,24 +112,24 @@ def make_training_problem(day=None, clock_node=False):
     return pn
 
 
-def run_day(solver, day: int):
+def run_day(dataset: str, solver, day: int, hours: float | None = None):
     """Simulate one office day; random numbers depend only on *day*."""
-    pn = (make_training_problem(day, solver.clock_node) if isinstance(solver, DRLSolver)
-          else model.make_bpi2012())
+    pn = (make_training_problem(dataset, day, solver.clock_node) if isinstance(solver, DRLSolver)
+          else model.make_problem(dataset))
     pn.stream_seed = day
     pn.record = True
     if isinstance(solver, DRLSolver):
         solver.net = pn
     with contextlib.redirect_stdout(io.StringIO()):
-        pn.testing_run(solver, length=DAY)
+        pn.testing_run(solver, length=hours or DAY[dataset])
     return pn
 
 
-def record_log(solver: DRLSolver, days) -> sr.TargetTrace:
+def record_log(dataset: str, solver: DRLSolver, days, hours: float | None = None) -> sr.TargetTrace:
     """The log DPDGen needs: every decision point with the action taken there."""
     solver.recording = ([], [])
     for day in days:
-        run_day(solver, day)
+        run_day(dataset, solver, day, hours)
     states, actions = solver.recording
     solver.recording = None
     return sr.TargetTrace(tuple(states), tuple(actions))
@@ -129,22 +142,22 @@ def rollout_base(net, tokens, bindings):
 
 
 def train_one(job):
-    seed, epochs, threads = job
+    dataset, seed, epochs, threads = job
     torch.set_num_threads(threads)
     t0 = time.time()
-    run = RUN_DIR / f"seed{seed}"
+    run = run_dir(dataset) / f"seed{seed}"
     shutil.rmtree(run, ignore_errors=True)
-    pn = make_training_problem()
+    pn = make_training_problem(dataset)
     pn.case_streams = True
     pn.rollout_base = rollout_base
     with contextlib.redirect_stdout(io.StringIO()):
-        pn.training_run(length=DAY, args_dict={
+        pn.training_run(length=DAY[dataset], args_dict={
             **HYPER, "epochs": epochs, "agent_seed": seed, "name": "run",
             "logdir": str(run), "verbose": 0, "use_wandb": False, "open_tensorboard": False})
     minutes = (time.time() - t0) / 60
     # The second half of the checkpoints; earlier ones are still exploring.
     files = {int(f.stem.split("-")[1]): f for f in run.rglob("network-*.pth")}
-    costs = {e: float(np.mean(day_costs(("policy", str(files[e])), VALIDATION_DAYS)))
+    costs = {e: float(np.mean(day_costs(dataset, ("policy", str(files[e])), VALIDATION_DAYS)))
              for e in sorted(files) if 2 * e >= epochs}
     best = min(costs, key=costs.get)
     return {"seed": seed, "path": str(files[best]), "epoch": best, "validation_cost": costs[best],
@@ -152,51 +165,51 @@ def train_one(job):
             "mean_returns": np.asarray(pn.training_history["mean_returns"], dtype=float).tolist()}
 
 
-def day_costs(policy, days):
+def day_costs(dataset, policy, days):
     kind, what = policy
     solver = DRLSolver(what) if kind == "policy" else model.heuristic_solver(model.HEURISTICS[what])
-    return [-run_day(solver, d).reward for d in days]
+    return [-run_day(dataset, solver, d).reward for d in days]
 
 
-def train(seeds, epochs):
-    RUN_DIR.mkdir(exist_ok=True)
+def train(dataset, seeds, epochs):
+    run_dir(dataset).mkdir(exist_ok=True)
     with ProcessPoolExecutor(len(seeds)) as pool:
-        runs = list(pool.map(train_one, [(s, epochs, 2) for s in seeds]))
-    spt = float(np.mean(day_costs(("heuristic", "spt"), VALIDATION_DAYS)))
+        runs = list(pool.map(train_one, [(dataset, s, epochs, 2) for s in seeds]))
+    spt = float(np.mean(day_costs(dataset, ("heuristic", "spt"), VALIDATION_DAYS)))
     for r in runs:
         curve = ", ".join(f"{c:.2f} (epoch {e})" for e, c in r["validation_costs"].items())
         print(f"seed {r['seed']}: validation cost {curve} case-hours per day; "
               f"SPT {spt:.2f}; trained in {r['minutes']:.0f} min")
     best = min(runs, key=lambda r: r["validation_cost"])
-    shutil.copyfile(best["path"], POLICY_FILES["ppo"])
-    (RUN_DIR / "runs.json").write_text(json.dumps(runs, indent=1), encoding="utf-8")
-    print(f"seed {best['seed']}, epoch {best['epoch']} stored in {POLICY_FILES['ppo']}")
+    shutil.copyfile(best["path"], policy_file(dataset, "ppo"))
+    (run_dir(dataset) / "runs.json").write_text(json.dumps(runs, indent=1), encoding="utf-8")
+    print(f"seed {best['seed']}, epoch {best['epoch']} stored in {policy_file(dataset, 'ppo')}")
 
 
 # ─── comparison ──────────────────────────────────────────────────────────────
 
 def _day(job):
     torch.set_num_threads(1)
-    (kind, what), days = job
+    dataset, (kind, what), days = job
     solver = DRLSolver(what) if kind == "policy" else model.heuristic_solver(model.HEURISTICS[what])
     out = []
     for d in days:
-        pn = run_day(solver, d)
+        pn = run_day(dataset, solver, d)
         out.append((-pn.reward, float(np.mean([c["cycle_time"] for c in pn.case_log])), len(pn.case_log)))
     return out
 
 
-def compare(days=TEST_DAYS):
+def compare(dataset, days=TEST_DAYS):
     policies = {name: ("heuristic", name) for name in model.HEURISTICS}
-    policies.update({a: ("policy", str(f)) for a, f in POLICY_FILES.items() if f.exists()})
+    policies.update({a: ("policy", str(f)) for a in ("ppo", "dcl") if (f := policy_file(dataset, a)).exists()})
     chunks = [list(days)[i::8] for i in range(8)]
     table = {}
     with ProcessPoolExecutor(8) as pool:
         for name, p in policies.items():
-            parts = list(pool.map(_day, [(p, c) for c in chunks]))
+            parts = list(pool.map(_day, [(dataset, p, c) for c in chunks]))
             rows = {d: r for c, part in zip(chunks, parts) for d, r in zip(c, part)}
             table[name] = np.array([rows[d] for d in days])
-    print(f"{len(days)} test days of {DAY:g} h; cost = case-hours in the system per day (what training minimises)")
+    print(f"{len(days)} test episodes of {DAY[dataset]:g} h; cost = case-hours in the system per episode (what training minimises)")
     for name, t in table.items():
         diff = t[:, 0] - table["spt"][:, 0]
         half = 1.96 * diff.std(ddof=1) / np.sqrt(len(diff))
@@ -207,11 +220,12 @@ def compare(days=TEST_DAYS):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("dataset", choices=model.DATASETS)
     parser.add_argument("command", choices=["train", "compare"])
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     parser.add_argument("--epochs", type=int, default=30)
     args = parser.parse_args()
     if args.command == "train":
-        train(args.seeds, args.epochs)
+        train(args.dataset, args.seeds, args.epochs)
     else:
-        compare()
+        compare(args.dataset)

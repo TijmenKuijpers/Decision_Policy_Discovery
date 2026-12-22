@@ -1,17 +1,17 @@
 r"""
-ga_bpi2012_conf.py
-------------------
-Genetic-algorithm conformance search on the semi-synthetic BPI2012
-task-assignment process (bpi2012_model.py).  Needs gympn >= 0.2.0.
+ga_assignment_conf.py
+---------------------
+Genetic-algorithm conformance search on the semi-synthetic task-assignment
+processes (assignment_model.py).  Needs gympn >= 0.2.0.
 
-    python ga_bpi2012_conf.py [--reference spt dcl ppo] [--depth 6] [--seeds 42 7 ...]
+    python ga_assignment_conf.py bpi2012 [--reference spt dcl ppo] [--depth 6] [--seeds 42 7 ...]
 
 Reference policies
 ------------------
     spt   Shortest processing time: of all transitions that can fire, fire the
           one with the smallest `processing_time` * `factor`.
-    dcl   The policy trained with Deep Controlled Learning (bpi2012_dcl.py).
-    ppo   The policy trained with PPO (bpi2012_train.py).
+    dcl   The policy trained with Deep Controlled Learning (assignment_dcl.py).
+    ppo   The policy trained with PPO (assignment_train.py).
 
 Unlike in the other four drivers a reference is not a tree of the policy grammar
 but a black box.  Discovery only sees the log of (state, action) pairs it
@@ -20,15 +20,15 @@ leaves behind.
 Seed policies
 -------------
 As in evaluation.py, every reference is searched from a random policy ("no
-pre-knowledge") and from a partial one ("some pre-knowledge"): work on
-call_after_offers first, otherwise on complete_application, both with a fast
-resource.
+pre-knowledge") and from a partial one ("some pre-knowledge"): work on the
+shortest activity first, otherwise on the most common one (PARTIAL), both with a
+fast resource.
 
 All genetic-algorithm settings are the shared ones.  Only the depth deviates
-from them: there are 11 action transitions here, and MAX_DEPTH = 3 allows a
-policy to name at most four.
+from them: there are 11 or more action transitions here, and MAX_DEPTH = 3 allows
+a policy to name at most four.  It is the number of activities instead.
 
-Output lands in evaluation_results_bpi2012/: results_<reference>.json and, as in
+Output lands in evaluation_results_<dataset>/: results_<reference>.json and, as in
 Table 5 of the paper, table5.tex with the seed and best discovered policies.
 """
 
@@ -40,7 +40,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
-import bpi2012_model as model
+import assignment_model as model
 import ga_shared as shared
 from ga_fitness import cosmetic_penalty
 import symbolic_regression as sr
@@ -49,36 +49,69 @@ from policy_listing import listing
 
 # ─── domain ───────────────────────────────────────────────────────────────────
 
-_NET = model.make_bpi2012()
-
-QUEUES        = list(_NET.activity_names)
-RESOURCES     = [f"resource_{f}" for f in _NET.factors]
-PLACES        = ["arrival", *QUEUES, *RESOURCES, "in_progress"]
-TRANSITIONS   = list(_NET.transition_names)
-ATTR_FEATURES = [(q, "processing_time") for q in QUEUES] + [(r, "factor") for r in RESOURCES]
-
-# The log: office days of 8 hours, each starting empty.  3 days yield about 500
-# decision points, the shared log size.
-N_ROLLOUTS = 3
-HORIZON    = 8.0
+# The log: office days, each starting empty, or the first HORIZON hours of one.
+# Together these yield about 500 decision points, the shared log size.
+N_ROLLOUTS = {"bpi2012": 3, "bpi2017": 1, "bpi2017_2c": 1, "micro": 3, "cons": 3}
+HORIZON    = {"bpi2012": 8.0, "bpi2017": 2.5, "bpi2017_2c": 8.0, "micro": 160.0, "cons": 40.0}
 LOG_SEED   = 5000
 
-MAX_DEPTH = 6
+# The partial seed policy: this activity first, otherwise that one.
+PARTIAL = {"bpi2012": ("call_after_offers", "complete_application"),
+           "bpi2017": ("call_after_offers", "complete_application"),
+           "bpi2012_4c": ("call_after_offers", "complete_application"),
+           "bpi2017_2c": ("call_after_offers", "complete_application"),
+           "bpi2017_4c": ("call_after_offers", "complete_application"),
+           "micro":   ("reissue_invoice", "invoice_entry"),
+           "cons":    ("submit_request", "validate_request")}
 
 # The twenty replications of run_n20.py.
 GA_SEEDS = (42, 7, 13, 101, 2024, 100, 200, 300, 400, 500, 600, 700, 800, 900,
             1000, 1100, 1200, 1300, 1400, 1500)
 
-OUT_DIR = Path(__file__).resolve().parent / "evaluation_results_bpi2012"
+
+def out_dir(dataset: str) -> Path:
+    return Path(__file__).resolve().parent / f"evaluation_results_{dataset}"
+
+
+class Domain:
+    """What a driver fixes per process: places, features, actions and seeds."""
+
+    def __init__(self, dataset: str):
+        net = model.make_problem(dataset)
+        queues, resources = list(net.activity_names), [f"resource_{f}" for f in net.factors]
+        self.places = ["arrival", *queues, *resources, "in_progress"]
+        self.transitions = list(net.transition_names)
+        self.attr_features = [(q, "processing_time") for q in queues] + [(r, "factor") for r in resources]
+        self.vocab = shared.make_vocab(self.places, self.attr_features)
+        self.max_depth = len(queues)
+        fast, (first, otherwise) = min(net.factors), PARTIAL[dataset]
+        self.seed_policies = {
+            # No pre-knowledge: one policy drawn at random from the grammar.
+            "No": sr.rnd_policy(random.Random(15), self.config()),
+            # Some pre-knowledge: one right rule and the most common action.
+            "Yes": IfThenElse(
+                condition=Compare(">", Count(first, ALL), Number(0)),
+                then=Fire(f"{first}_{fast}"),
+                else_=Fire(f"{otherwise}_{fast}"),
+            )}
+
+    def config(self, max_depth: int | None = None):
+        return shared.make_config(self.vocab, self.transitions, max_depth=max_depth or self.max_depth)
+
+
+domain = lru_cache(maxsize=None)(Domain)
 
 # ─── reference policy (pi_spt) ────────────────────────────────────────────────
 
 class ShortestProcessingTime:
     """pi_spt as a black box: state -> name of the transition to fire."""
 
+    def __init__(self, transitions):
+        self.transitions = transitions
+
     def evaluate(self, state):
         best, best_time = "postpone", float("inf")
-        for transition in TRANSITIONS:
+        for transition in self.transitions:
             queue, factor = transition.rsplit("_", 1)
             items = state.selected(queue, ENABLED)
             resources = state.selected(f"resource_{factor}", ENABLED)
@@ -95,61 +128,40 @@ class ShortestProcessingTime:
 
 REFERENCES = ("spt", "dcl", "ppo")
 
-# ─── seed policies ────────────────────────────────────────────────────────────
-
 COSMETIC_CONFIG = shared.COSMETIC_CONFIG
-
-VOCAB = shared.make_vocab(PLACES, ATTR_FEATURES)
-
-
-def make_config(max_depth: int = MAX_DEPTH):
-    return shared.make_config(VOCAB, TRANSITIONS, max_depth=max_depth)
-
-
-# No pre-knowledge: one policy drawn at random from the grammar.
-SEED_NONE = sr.rnd_policy(random.Random(15), make_config())
-
-# Some pre-knowledge: one right rule and the most common action.
-SEED_SOME = IfThenElse(
-    condition=Compare(">", Count("call_after_offers", ALL), Number(0)),
-    then=Fire("call_after_offers_0.86"),
-    else_=Fire("complete_application_0.86"),
-)
-
-SEED_POLICIES = {"No": SEED_NONE, "Yes": SEED_SOME}
 
 # ─── the logs ─────────────────────────────────────────────────────────────────
 
-def make_system(seed):
-    pn = model.make_bpi2012()
-    pn.stream_seed = seed
-    return pn
-
-
 @lru_cache(maxsize=None)
-def log(reference: str, n_rollouts: int = N_ROLLOUTS, seed_base: int = LOG_SEED) -> sr.TargetTrace:
+def log(dataset: str, reference: str) -> sr.TargetTrace:
     """The decision points *reference* reaches, with the actions it takes."""
     if reference == "spt":
-        return sr.record_trace(ShortestProcessingTime(), make_system, n_rollouts, HORIZON, seed_base)
-    import bpi2012_train            # only here: it needs torch
-    solver = bpi2012_train.DRLSolver(bpi2012_train.POLICY_FILES[reference])
-    return bpi2012_train.record_log(solver, range(seed_base, seed_base + n_rollouts))
+        def make_system(seed):
+            pn = model.make_problem(dataset)
+            pn.stream_seed = seed
+            return pn
+
+        return sr.record_trace(ShortestProcessingTime(domain(dataset).transitions), make_system,
+                               N_ROLLOUTS[dataset], HORIZON[dataset], LOG_SEED)
+    import assignment_train as train            # only here: it needs torch
+    solver = train.DRLSolver(train.policy_file(dataset, reference))
+    return train.record_log(dataset, solver, range(LOG_SEED, LOG_SEED + N_ROLLOUTS[dataset]),
+                            HORIZON[dataset])
 
 
 # ─── experiment record ────────────────────────────────────────────────────────
 
-def make_experiment(reference: str = "spt", pre_knowledge: str = "No",
-                    max_depth: int = MAX_DEPTH) -> sr.Experiment:
-    trace = log(reference)
+def make_experiment(dataset: str, reference: str, pre_knowledge: str, max_depth: int) -> sr.Experiment:
+    trace = log(dataset, reference)
 
     def evaluate_primary(tree):
         return sr.primary_rate(trace.counts(tree))
 
-    seed_policy = SEED_POLICIES[pre_knowledge]
+    seed_policy = domain(dataset).seed_policies[pre_knowledge]
     return sr.Experiment(
-        name=f"BPI2012 task assignment, max depth {max_depth}",
+        name=f"{dataset} task assignment, max depth {max_depth}",
         reference_label=f"pi_{reference}",
-        config=make_config(max_depth),
+        config=domain(dataset).config(max_depth),
         evaluate=sr.make_evaluator(evaluate_primary, COSMETIC_CONFIG),
         evaluate_primary=evaluate_primary,
         cosmetic_config=COSMETIC_CONFIG,
@@ -167,18 +179,18 @@ def make_experiment(reference: str = "spt", pre_knowledge: str = "No",
 
 def run_one(job) -> dict:
     """One replication, scored as in Table 4."""
-    reference, pre_knowledge, depth, seed = job
+    dataset, reference, pre_knowledge, depth, seed = job
     t0 = time.time()
     curve = []
-    tree, fitness = sr.run_ga(make_experiment(reference, pre_knowledge, depth), seed=seed, verbose=False,
+    tree, fitness = sr.run_ga(make_experiment(dataset, reference, pre_knowledge, depth), seed=seed, verbose=False,
                               on_generation=lambda g: curve.append(g["best_fit"]))
-    divergences, decisions = log(reference).counts(tree)
+    divergences, decisions = log(dataset, reference).counts(tree)
     return {"reference": reference, "pre_knowledge": pre_knowledge, "max_depth": depth, "ga_seed": seed,
             "fitness": 1 + fitness,                       # run_ga maximises fitness - 1
             "conformance": 1 - divergences / decisions,
             "penalty": cosmetic_penalty(tree, COSMETIC_CONFIG),
             "divergences": divergences, "decisions": decisions, "seconds": time.time() - t0,
-            "seed_policy": listing(SEED_POLICIES[pre_knowledge]),
+            "seed_policy": listing(domain(dataset).seed_policies[pre_knowledge]),
             "policy": repr(tree), "listing": listing(tree, 64), "curve": curve}
 
 
@@ -206,32 +218,37 @@ _TEX_HEAD = r"""\documentclass{article}
 """
 
 
-def table5(results, depth: int) -> str:
+def table5(dataset: str, results, depth: int) -> str:
     """Seed and discovered policies, best-fitness run per configuration."""
-    tex = [_TEX_HEAD + r"\begin{tabular}{@{}llp{0.40\linewidth}p{0.40\linewidth}@{}}",
+    head = _TEX_HEAD if depth <= 7 else _TEX_HEAD.replace("paperheight=340mm", "paperheight=450mm")
+    tex = [head + r"\begin{tabular}{@{}llp{0.40\linewidth}p{0.40\linewidth}@{}}",
            r"\toprule", r"\textbf{Policy} & \textbf{Pre-know.} & \textbf{Seed policy} & \textbf{Discovered policy} \\"]
     for reference in dict.fromkeys(r["reference"] for r in results):
         tex.append(r"\midrule")
-        for i, pre in enumerate(SEED_POLICIES):
+        for i, pre in enumerate(("No", "Yes")):
             runs = [r for r in results
                     if (r["reference"], r["pre_knowledge"], r["max_depth"]) == (reference, pre, depth)]
             cell = "\\begin{{lstlisting}}\n{}\n\\end{{lstlisting}}".format
             name = rf"$\pi_{{\mathit{{{reference.upper()}}}}}$" if i == 0 else ""
-            tex.append(f"{name} & {pre} &\n{cell(listing(SEED_POLICIES[pre], 64))}\n&\n"
+            tex.append(f"{name} & {pre} &\n{cell(listing(domain(dataset).seed_policies[pre], 64))}\n&\n"
                        f"{cell(best_run(runs)['listing'])}\n\\\\")
     return "\n".join(tex + [r"\bottomrule", r"\end{tabular}", r"\end{document}", ""])
 
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("dataset", choices=model.DATASETS)
     parser.add_argument("--reference", nargs="+", choices=REFERENCES, default=list(REFERENCES))
-    parser.add_argument("--depth", type=int, nargs="+", default=[MAX_DEPTH])
+    parser.add_argument("--depth", type=int, nargs="+", help="default: the number of activities")
     parser.add_argument("--seeds", type=int, nargs="+", default=list(GA_SEEDS))
-    parser.add_argument("--out", type=Path, default=OUT_DIR)
+    parser.add_argument("--workers", type=int, default=10)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    args.out = args.out or out_dir(args.dataset)
+    args.depth = args.depth or [domain(args.dataset).max_depth]
 
-    jobs = [(r, k, d, s) for r in args.reference for k in SEED_POLICIES for d in args.depth for s in args.seeds]
-    with ProcessPoolExecutor(min(10, len(jobs))) as pool:
+    jobs = [(args.dataset, r, k, d, s) for r in args.reference for k in ("No", "Yes") for d in args.depth for s in args.seeds]
+    with ProcessPoolExecutor(min(args.workers, len(jobs))) as pool:
         results = list(pool.map(run_one, jobs))
     args.out.mkdir(exist_ok=True)
 
@@ -241,7 +258,7 @@ def main():
         own = [r for r in results if r["reference"] == reference]
         (args.out / f"results_{reference}.json").write_text(json.dumps(own, indent=1), encoding="utf-8")
         for depth in args.depth:
-            for pre in SEED_POLICIES:
+            for pre in ("No", "Yes"):
                 runs = [r for r in own if (r["pre_knowledge"], r["max_depth"]) == (pre, depth)]
                 b, c = best_run(runs), sorted(r["conformance"] for r in runs)
                 remine = sum(r["divergences"] <= 0.05 * r["decisions"] for r in runs)
@@ -253,9 +270,9 @@ def main():
     stored = [r for ref in REFERENCES if (f := args.out / f"results_{ref}.json").exists()
               for r in json.loads(f.read_text(encoding="utf-8"))]
     for depth in args.depth:
-        name = "table5.tex" if depth == MAX_DEPTH else f"table5_depth{depth}.tex"
+        name = "table5.tex" if depth == domain(args.dataset).max_depth else f"table5_depth{depth}.tex"
         rows = [r for r in stored if r["max_depth"] == depth]
-        (args.out / name).write_text(table5(rows, depth), encoding="utf-8")
+        (args.out / name).write_text(table5(args.dataset, rows, depth), encoding="utf-8")
 
 
 if __name__ == "__main__":

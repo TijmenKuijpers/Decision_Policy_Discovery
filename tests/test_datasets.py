@@ -8,7 +8,7 @@ files -- no simulator.  That is the conformance denominator of Section 6.2
 recomputed from the artefact, so a reader can score any candidate policy
 against the same decision points the GA saw.
 
-They also pin the decision counts reported in the paper (491 / 484 / 486 /
+They also pin the decision counts reported in the paper (491 / 504 / 487 /
 489), which is what would break first if a driver's process parameters or
 rollout count changed without the datasets being regenerated.
 """
@@ -31,8 +31,8 @@ DATA = ROOT / "data"
 # dec(pi) as reported in Section 6.2 of the paper.
 REPORTED_DECISIONS = {
     "batching":  491,
-    "choice_sl": 484,
-    "ratelimit": 486,
+    "choice_sl": 504,
+    "ratelimit": 487,
     "priority":  489,
 }
 

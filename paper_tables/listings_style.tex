@@ -1,0 +1,16 @@
+\lstdefinelanguage{policy}{
+  morekeywords={IF,THEN,ELSE}, morekeywords=[2]{AND,OR,NOT},
+  morekeywords=[3]{COUNT,SUM,MIN,MAX,MEAN,CLOCK,ALL,ENABLED}, morekeywords=[4]{FIRE,POSTPONE},
+  alsoletter={_}, sensitive=true}
+\lstset{language=policy, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  keywordstyle=\bfseries, keywordstyle=[2]\bfseries, keywordstyle=[3]\bfseries, keywordstyle=[4]\bfseries,
+  aboveskip=1pt, belowskip=1pt}
+% A table of listings is set in \policybox and scaled down to fit the page: \fitpolicy{max width}{max height}.
+% (Listings cannot go in the argument of \resizebox, but they can go in an lrbox.)
+\newsavebox{\policybox}
+\ExplSyntaxOn
+\NewDocumentCommand \fitpolicy { m m } {
+  \scalebox { \fp_eval:n { min(1, \dim_to_fp:n {#1} / \dim_to_fp:n { \box_wd:N \policybox },
+                                  \dim_to_fp:n {#2} / \dim_to_fp:n { \box_ht:N \policybox + \box_dp:N \policybox }) } }
+    { \usebox \policybox } }
+\ExplSyntaxOff

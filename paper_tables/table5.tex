@@ -1,0 +1,146 @@
+\begin{table*}[p]
+\centering
+\caption{Seed policy and the discovered policy of the best run (highest fitness out of 20) for the processes with a known normative policy, without and with pre-knowledge.}
+\label{tab:policies}
+\begin{lrbox}{\policybox}
+\begin{tabular}{@{}l l p{8.5cm} p{8.5cm}@{}}
+\toprule
+\textbf{Process} & \textbf{Pre-know.} & \textbf{Seed policy} & \textbf{Discovered policy} \\
+\midrule
+\begin{tabular}[t]{@{}l@{}}Cat I\\$\pi_{batch}$\end{tabular} & No &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MIN(truck, status, ENABLED) <= MIN(truck, status, ALL) OR
+      COUNT(arrival, ALL) >= 9
+    THEN POSTPONE
+ELSE IF COUNT(waiting, ALL) > COUNT(truck, ENABLED) + MAX(truck,
+           status, ALL) AND MEAN(truck, status, ALL) <= 0.3
+    THEN FIRE(transporting)
+ELSE IF COUNT(waiting, ENABLED) / COUNT(delivered, ENABLED) > 3
+           AND 0.4 != COUNT(delivered, ALL)
+    THEN FIRE(transporting)
+ELSE POSTPONE
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MIN(truck, status, ENABLED) >= 0.7 OR 4 <= COUNT(ready, ALL)
+    THEN FIRE(transporting)
+ELSE POSTPONE
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(ready, ALL) > 1
+    THEN FIRE(transporting)
+ELSE POSTPONE
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF 1 != MAX(truck, status, ENABLED) AND 3 >= COUNT(ready, ALL)
+    THEN POSTPONE
+ELSE FIRE(transporting)
+\end{lstlisting}
+\\
+\midrule
+\begin{tabular}[t]{@{}l@{}}Cat II-a\\$\pi_{sla}$\end{tabular} & No &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF 7 >= 9 OR MIN(game_delivered, on_time, ALL) >= 0.95
+    THEN POSTPONE
+ELSE POSTPONE
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MIN(phone_delivered, on_time, ALL) > 0
+    THEN FIRE(game_production)
+ELSE IF 9 < 10
+    THEN FIRE(phone_production)
+ELSE FIRE(game_production)
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF COUNT(phone_delivered, ALL) > 0 AND SUM(phone_delivered,
+      on_time, ALL) / COUNT(phone_delivered, ALL) < 0.95
+    THEN FIRE(phone_production)
+ELSE IF COUNT(game_demand, ALL) > 0
+    THEN FIRE(game_production)
+ELSE FIRE(phone_production)
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MIN(phone_delivered, on_time, ALL) < 0.95
+    THEN FIRE(phone_production)
+ELSE IF 0.4 > 0
+    THEN FIRE(game_production)
+ELSE FIRE(phone_production)
+\end{lstlisting}
+\\
+\midrule
+\begin{tabular}[t]{@{}l@{}}Cat II-b\\$\pi_{rate}$\end{tabular} & No &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MIN(machine, nr_exec_a, ALL) >= COUNT(arrival_a, ALL) OR
+      CLOCK >= COUNT(waiting_a, ENABLED)
+    THEN POSTPONE
+ELSE FIRE(process_a)
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF 0.4 >= MEAN(machine, nr_exec_a, ALL) / CLOCK
+    THEN FIRE(process_a)
+ELSE IF SUM(machine, nr_exec_a, ALL) = 6 OR COUNT(machine,
+           ENABLED) >= MIN(machine, nr_exec_a, ALL)
+    THEN FIRE(process_b)
+ELSE IF SUM(machine, nr_exec_a, ALL) = 9
+    THEN FIRE(process_b)
+ELSE POSTPONE
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF SUM(machine, nr_exec_a, ALL) / CLOCK < 0.4
+    THEN FIRE(process_a)
+ELSE POSTPONE
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF SUM(machine, nr_exec_a, ALL) / CLOCK <= 0.4
+    THEN FIRE(process_a)
+ELSE IF MIN(machine, nr_exec_a, ALL) >= MAX(machine, nr_exec_b,
+           ALL) + MAX(machine, nr_exec_b, ALL) OR 4 =
+           COUNT(completed_b, ENABLED)
+    THEN FIRE(process_b)
+ELSE POSTPONE
+\end{lstlisting}
+\\
+\midrule
+\begin{tabular}[t]{@{}l@{}}Cat II-c\\$\pi_{prio}$\end{tabular} & No &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+POSTPONE
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority,
+      ALL)
+    THEN FIRE(process)
+ELSE POSTPONE
+\end{lstlisting}
+\\
+ & Yes &
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MIN(waiting_1, priority, ALL) <= MIN(waiting_2, priority,
+      ALL)
+    THEN FIRE(process)
+ELSE POSTPONE
+\end{lstlisting}
+&
+\begin{lstlisting}[aboveskip=-0.7\baselineskip]
+IF MAX(waiting_2, priority, ALL) >= MAX(waiting_1, priority,
+      ALL)
+    THEN FIRE(process)
+ELSE POSTPONE
+\end{lstlisting}
+\\
+\bottomrule
+\end{tabular}
+\end{lrbox}
+\fitpolicy{\textwidth}{0.92\textheight}
+\end{table*}

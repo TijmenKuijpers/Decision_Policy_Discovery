@@ -680,12 +680,16 @@ class RecordedState:
     both selections are computed once here instead of being re-derived for
     every <feature> node of every candidate at every decision point.  That is
     the same answer the generic scan gives, just not recomputed.
+
+    *can_fire* names the actions that can fire at this decision point, which is
+    what FIRE needs (see policy_grammar); None takes all of them as available.
     """
 
-    __slots__ = ('clock', 'places', '_all', '_enabled')
+    __slots__ = ('clock', 'places', 'can_fire', '_all', '_enabled')
 
-    def __init__(self, pn):
-        self.clock  = pn.clock
+    def __init__(self, pn, can_fire=None):
+        self.clock    = pn.clock
+        self.can_fire = None if can_fire is None else frozenset(can_fire)
         self.places = [_RecordedPlace(p) for p in pn.places]
         self._all     = {p._id: tuple(p.marking) for p in self.places}
         self._enabled = {p._id: tuple(t for t in p.marking if t.time <= self.clock)
@@ -707,11 +711,9 @@ class TargetTrace:
     """The decision points of one simulation of a target policy.
 
     `states[i]` is the net at the i-th decision point and `actions[i]` is what
-    the target did there -- its raw `evaluate` output, taken before the
-    enabled-action fallback, so a candidate naming an action the net cannot
-    currently fire counts as a divergence instead of silently collapsing onto
-    `postpone`.  That is the same comparison the candidate-driven version made;
-    only the states it is made in have changed.
+    the target did there.  A FIRE only applies when its action can fire (see
+    policy_grammar), so both the recorded actions and those of a candidate are
+    ones the net can execute, or `postpone`.
     """
 
     states: tuple
@@ -761,7 +763,7 @@ def record_trace(reference, make_system, n_rollouts, horizon,
     actions = []
 
     def heuristic(pn, actions_dict):
-        state  = RecordedState(pn)
+        state  = RecordedState(pn, (a for a, bindings in actions_dict.items() if bindings))
         action = reference.evaluate(state)
         states.append(state)
         actions.append(action)
@@ -774,6 +776,9 @@ def record_trace(reference, make_system, n_rollouts, horizon,
     solver = HeuristicSolver(heuristic_function=heuristic)
     try:
         for r in range(n_rollouts):
+            # gympn picks among simultaneous events with Python's global `random`;
+            # unseeded, the log would differ between processes.
+            random.seed(seed_base + r)
             pn = make_system(seed_base + r)
             with contextlib.redirect_stdout(io.StringIO()):
                 pn.testing_run(solver=solver, length=horizon)
