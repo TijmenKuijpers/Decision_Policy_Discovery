@@ -795,6 +795,32 @@ def record_trace(reference, make_system, n_rollouts, horizon,
     return TargetTrace(tuple(states), tuple(actions))
 
 
+class NoisyPolicy:
+    """*policy* executed with noise: at each decision point, with probability
+    *epsilon*, the action is drawn uniformly from those that can fire there and
+    POSTPONE instead of the one *policy* chooses.
+
+    The draw may coincide with that action, so the share of decisions that
+    differ from *policy* is lower than *epsilon*.  Noise has its own generator,
+    seeded with *seed*; with epsilon 0 the log is that of *policy* itself.
+    Make a new one per log: the generator advances with every decision.
+    """
+
+    def __init__(self, policy, epsilon: float, seed: int):
+        self.policy, self.epsilon, self.seed = policy, epsilon, seed
+        self.rng = random.Random(seed)
+
+    def evaluate(self, state):
+        action = self.policy.evaluate(state)
+        if self.rng.random() < self.epsilon:
+            available = sorted(a for a in (state.can_fire or ()) if a != 'postpone')
+            action = self.rng.choice(available + ['postpone'])
+        return action
+
+    def __repr__(self):
+        return f"NOISY({self.epsilon}, {self.seed}, {self.policy!r})"
+
+
 class TraceCache:
     """Records target traces on demand and keeps them for the rest of the run.
 

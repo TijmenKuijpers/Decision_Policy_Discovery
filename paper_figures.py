@@ -42,8 +42,8 @@ KNOWN = {"batching": ("Cat I", r"\pi_{batch}", "transportation, simultaneous exe
 POOLS = ["bpi2012", "bpi2012_4c", "bpi2017_2c", "bpi2017_4c"]
 
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e4e3df"
-COLOR = {"No": "#2a78d6", "Yes": "#eb6834",          # the colours of the published figure, swapped
-         "spt": "#00b894", "dcl": "#6a4ce2"}
+COLOR = {"No": "tab:blue", "Yes": "tab:red",         # matplotlib Tableau palette
+         "spt": "tab:green", "dcl": "tab:orange"}
 LABEL = {"No": "no pre-knowledge (random seed)", "Yes": "some pre-knowledge",
          "spt": r"$\pi_{SPT}$", "dcl": r"$\pi_{DCL}$"}
 
